@@ -1,0 +1,39 @@
+<app-layout>
+    <Head>
+        <title>{{ market.data.name }} {{ $t('Market')}}</title>
+        <meta name="description" content="">
+    </Head>
+    <market-channel></market-channel>
+    <div class="trade">
+
+        <!-- trade head start -->
+        <div class="trade-head">
+            <div class="trade-head__row-left">
+                <div class="trade-head__block-top">
+                    <markets-options-stats :quotes="quotes" :market="market.data"></markets-options-stats>
+                </div>
+                <div class="trade-head__block-middle" v-if="mobileFirstTab == 'orderbook' || mobileFirstTab == 'chart'">
+                    <div class="trade-head__right w-full-force chart-height" v-if="mobileFirstTab == 'chart' || !isMobile">
+                        <img v-if="!chartLoaded" width="50" class="loader-img" src="/images/loader.gif" />
+                        <iframe class="chartDisabled" :class="{'chartActive': chartLoaded}" @load="toggleIframe" scrolling="no"  :key="chartIteration" id="market-chart" :src="chartUrl" width="100%" height="300"></iframe>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="trade-head__row-right option-w-full-container">
+                <options-order-form :fee="fee" :market="market.data"></options-order-form>
+            </div>
+
+            <div class="trade-body__row mob-order-open option-no-padding">
+                <options-open-orders :market="market.data"></options-open-orders>
+                <options-trades v-if="mobileFirstTab == 'trades' || !isMobile" :market="market.data"></options-trades>
+            </div>
+
+        </div>
+        <!-- trade head  end -->
+
+        <orderbook-channel :market="market.data"></orderbook-channel>
+        <binance-socket :market="market.data" />
+    </div>
+</app-layout>

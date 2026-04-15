@@ -1,0 +1,126 @@
+<app-layout>
+    <Head>
+        <title>{{ $t('Staking') }} {{ staking.currency_symbol }}</title>
+        <meta name="description" content="">
+    </Head>
+
+    <div class="staking-detail">
+        <!-- Back Button -->
+        <div class="staking-detail__back">
+            <Link :href="route('stakings')" class="staking-detail__back-link">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                {{ $t('Back to Staking') }}
+            </Link>
+        </div>
+
+        <div class="staking-detail__grid">
+            <!-- Left Column - Info -->
+            <div class="staking-detail__info">
+                <!-- Coin Header -->
+                <div class="staking-detail__header">
+                    <img :src="staking.currency_logo" :alt="staking.currency_symbol" class="staking-detail__logo" />
+                    <div class="staking-detail__coin">
+                        <h1>{{ staking.currency_symbol }}</h1>
+                        <span>{{ staking.currency }}</span>
+                    </div>
+                </div>
+
+                <!-- APY Cards -->
+                <div class="staking-detail__apy-grid">
+                    <div v-for="(reward, days) in staking.ranges" :key="days" class="staking-detail__apy-card" :class="{'staking-detail__apy-card--selected': activeDays == days}" @click="setRange(days, reward)">
+                        <div class="staking-detail__apy-days">
+                            {{ days }} {{ days == 1 ? $t('day') : $t('days') }}
+                        </div>
+                        <div class="staking-detail__apy-value">{{ reward }}%</div>
+                        <div class="staking-detail__apy-label">{{ $t('APY') }}</div>
+                    </div>
+                </div>
+
+                <!-- Details -->
+                <div class="staking-detail__details">
+                    <div class="staking-detail__detail-item">
+                        <span class="staking-detail__detail-label">{{ $t('Coin') }}</span>
+                        <span class="staking-detail__detail-value">{{ staking.currency }}</span>
+                    </div>
+                    <div class="staking-detail__detail-item">
+                        <span class="staking-detail__detail-label">{{ $t('Symbol') }}</span>
+                        <span class="staking-detail__detail-value">{{ staking.currency_symbol }}</span>
+                    </div>
+                    <div class="staking-detail__detail-item">
+                        <span class="staking-detail__detail-label">{{ $t('Minimum Stake') }}</span>
+                        <span class="staking-detail__detail-value">{{ staking.min_amount }} {{ staking.currency_symbol }}</span>
+                    </div>
+                    <div class="staking-detail__detail-item">
+                        <span class="staking-detail__detail-label">{{ $t('Maximum Stake') }}</span>
+                        <span class="staking-detail__detail-value">{{ staking.max_amount }} {{ staking.currency_symbol }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Calculator -->
+            <div class="staking-detail__calculator">
+                <div class="staking-detail__calc-card">
+                    <h2>{{ $t('Stake Calculator') }}</h2>
+
+                    <!-- Balance Info -->
+                    <div class="staking-detail__balance">
+                        <span class="staking-detail__balance-label">{{ $t('Available Balance') }}</span>
+                        <span class="staking-detail__balance-value">
+                            <template v-if="$page.props.user">{{ balance }}</template>
+                            <template v-else>0.00</template>
+                            {{ staking.currency_symbol }}
+                        </span>
+                    </div>
+
+                    <!-- Period Selection -->
+                    <div class="staking-detail__field">
+                        <label>{{ $t('Select Period') }}</label>
+                        <div class="staking-detail__period-btns">
+                            <button v-for="(reward, days) in staking.ranges" :key="days" @click.prevent="setRange(days, reward)" class="staking-detail__period-btn" :class="{'staking-detail__period-btn--active': activeDays == days}">
+                                {{ days }}{{ $t('D') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div class="staking-detail__field">
+                        <label>{{ $t('Amount') }}</label>
+                        <div class="staking-detail__input-wrapper">
+                            <input type="text" v-model="form.amount" @keyup="(e) => clearInput(e)" @keypress="(e) => handleInput(e)" @paste.prevent @drop.prevent placeholder="0.00" class="staking-detail__input" />
+                            <span class="staking-detail__input-suffix">{{ staking.currency_symbol }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="staking-detail__summary">
+                        <div class="staking-detail__summary-item">
+                            <span>{{ $t('Estimated Interest') }}</span>
+                            <span class="staking-detail__summary-value staking-detail__summary-value--highlight">{{ calculatedReward || '0.00' }} {{ staking.currency_symbol }}</span>
+                        </div>
+                        <div class="staking-detail__summary-item">
+                            <span>{{ $t('Value Date') }}</span>
+                            <span class="staking-detail__summary-value">{{ valueDate }}</span>
+                        </div>
+                        <div class="staking-detail__summary-item">
+                            <span>{{ $t('Redemption Date') }}</span>
+                            <span class="staking-detail__summary-value">{{ redemptionDate }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button @click.prevent="submit" class="staking-detail__submit" :disabled="sending">
+                        <svg v-show="sending" class="staking-detail__spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <template v-if="$page.props.user">{{ $t('Stake') }} {{ staking.currency_symbol }}</template>
+                        <template v-else>{{ $t('Login to Stake') }}</template>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</app-layout>

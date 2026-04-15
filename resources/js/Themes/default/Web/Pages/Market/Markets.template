@@ -1,0 +1,237 @@
+<app-layout>
+<Head>
+    <title>{{ $t('Markets Overview')}}</title>
+    <meta name="description" content="">
+</Head>
+<!-- components title start -->
+<div class="components-title mt-4">
+    <h2 class="hidden-in-mobile">{{ $t('Markets Overview') }}</h2>
+</div>
+<!-- components title end -->
+
+<div class="tabs-market-trends">
+    <markets-trends></markets-trends>
+</div>
+
+<!-- tabs components start -->
+<div class="tabs-components tabs markets-tabs">
+
+    <!-- tabs left start -->
+    <div class="tabs-left mt-4">
+        <div class="tabs-nav">
+            <div @click="setSort(false)" class="tabs-nav__item" :class="{'tabs-nav__active': !filter.sortBy}">
+                <h4>{{ $t('Spot') }}</h4>
+            </div>
+        </div>
+    </div>
+    <!-- tabs left end -->
+
+    <!-- tabs right start -->
+    <div class="tabs-right">
+        <div class="tabs-search">
+            <input v-model="filter.search" type="text" :placeholder="$t('Search Coin Name')">
+            <button class="tabs-search__icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect class="tabs-search__color" x="2" y="2" width="17" height="17" rx="8.5"/>
+                    <line class="tabs-search__color" x1="16.2428" y1="17.5356" x2="20.5356" y2="21.8285"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+<!-- tabs components end -->
+<!-- tabs right end -->
+<div class="sub-tabs" v-if="!filter.sortBy">
+    <div @click="setType('all', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'all' && !filter.customFilter}"><h4>{{ $t('All') }}</h4></div>
+    <div @click="setType('favorites', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'favorites'}"><h4>{{ $t('Favorites') }}</h4></div>
+    <div @click="setFilter('change', 'desc', true), setType('all', false, true)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.filterBy == 'change' && filter.filterDirection == 'desc' && filter.customFilter}">{{ $t('Top Gainers') }}</div>
+    <div @click="setFilter('change', 'asc', true), setType('all', false, true)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.filterBy == 'change' && filter.filterDirection == 'asc' && filter.customFilter}">{{ $t('Top Losers') }}</div>
+    <div @click="setType('meme', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'meme'}">{{ $t('Meme') }}</div>
+    <div @click="setType('is_layer_one', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_layer_one'}">{{ $t('Layer 1') }}</div>
+    <div @click="setType('is_layer_two', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_layer_two'}">{{ $t('Layer 2') }}</div>
+    <div @click="setType('is_innovation', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_innovation'}">{{ $t('Innovation') }}</div>
+    <div @click="setType('is_ai', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_ai'}">{{ $t('AI') }}</div>
+    <div @click="setType('is_defi', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_defi'}">{{ $t('DeFi') }}</div>
+    <div @click="setType('is_gamefi', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_gamefi'}">{{ $t('GameFi') }}</div>
+    <div @click="setType('is_pow', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_pow'}">{{ $t('PoW') }}</div>
+    <div @click="setType('is_fan_tokens', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_fan_tokens'}">{{ $t('Fan Tokens') }}</div>
+    <div @click="setType('is_nft', false)" class="sub-tabs-nav__item" :class="{'sub-tabs-nav__active': filter.type == 'is_nft'}">{{ $t('NFT') }}</div>
+</div>
+
+<!-- table components start -->
+<div class="table-components markets-tabs-list">
+
+    <!-- tables start -->
+    <table class="tables mob-table-markets">
+        <!-- thead start -->
+        <thead class="table-sort">
+            <tr>
+                <th>
+                    <div @click="setFilter('name')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('Pair') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="name">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th>
+                    <div @click="setFilter('last')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('Last Price') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="last">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th>
+                    <div @click="setFilter('change')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('24 Change') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="change">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th class="mob-hide-alt">
+                    <div @click="setFilter('high')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('24 High') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="high">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th class="mob-hide-alt">
+                    <div @click="setFilter('low')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('24 Low') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="low">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th class="mob-hide-alt">
+                    <div @click="setFilter('qVolume')" class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('Volume') }}</span>
+                        <span class="table-sort__icon">
+                            <icon-filter
+                                :filter="filter"
+                                field="qVolume">
+                            </icon-filter>
+                        </span>
+                    </div>
+                </th>
+                <th class="mob-hide-alt">
+                    <div class="table-sort__value">
+                        <span class="table-sort__title">{{ $t('Actions') }}</span>
+                    </div>
+                </th>
+            </tr>
+        </thead>
+        <!-- thead end -->
+
+        <!-- tbody start -->
+        <tbody class="table-list">
+            <tr @click="setMarket(market, filter.sortBy == 'futures', filter.sortBy == 'options')" v-for="market in markets" :key="market.id" class="table-list__cursor">
+                <td>
+                    <div class="table-list__subtitle">{{ $t('Pair') }}</div>
+                    <div class="table-list__value">
+                        <div class="table-list__title title-icon">
+                            <div class="title-icon__icon mob-hide-alt" @click.stop="favoriteToggle(market)">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path :class="{'title-icon__icon-active': market.favorite}" d="M11.5793 1.65498C11.7761 1.3486 12.2239 1.3486 12.4207 1.65498L15.6448 6.67456C15.7125 6.77997 15.8173 6.85613 15.9385 6.88795L21.7087 8.40311C22.0609 8.49559 22.1993 8.92148 21.9687 9.20332L18.1911 13.8207C18.1118 13.9177 18.0717 14.0409 18.0789 14.166L18.421 20.122C18.4419 20.4856 18.0796 20.7488 17.7403 20.6166L12.1815 18.4507C12.0648 18.4052 11.9352 18.4052 11.8185 18.4507L6.2597 20.6166C5.92041 20.7488 5.55812 20.4856 5.579 20.122L5.92109 14.166C5.92827 14.0409 5.88824 13.9177 5.8089 13.8207L2.0313 9.20332C1.80072 8.92148 1.93911 8.49559 2.2913 8.40311L8.0615 6.88795C8.18268 6.85613 8.2875 6.77997 8.35521 6.67456L11.5793 1.65498Z" class="title-icon__icon-color"/>
+                                </svg>
+                            </div>
+                            <div class="table-list__image">
+                                <img :src="market.base_currency_logo">
+                            </div>
+                            <div class="title-icon__name text-transition">
+                                {{ filterName(market.name) }}
+
+                                <i class="text-xs" v-if="filter.sortBy == 'futures'">{{ $t('perpetual')}}</i>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('Last Price') }}</div>
+                    <div class="table-list__value">
+                        <div :ref="market.name" class="table-list__text">{{ market.last }}</div>
+                    </div>
+                </td>
+                <td>
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('24 Change') }}</div>
+                    <div class="table-list__value">
+                        <div @click.stop="setMarket(market, filter.sortBy == 'futures', filter.sortBy == 'options', 'chart')" class="table-list__text"  :class="{'color-buy' : market.change > 0, 'color-sell' : market.change < 0}">{{ market.change }}%</div>
+                    </div>
+                </td>
+                <td class="mob-hide-alt">
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('24 High') }}</div>
+                    <div class="table-list__value">
+                        <div class="table-list__text">{{ market.high }}</div>
+                    </div>
+                </td>
+                <td class="mob-hide-alt">
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('24 Low') }}</div>
+                    <div class="table-list__value">
+                        <div class="table-list__text">{{ market.low }}</div>
+                    </div>
+                </td>
+                <td class="mob-hide-alt">
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('Volume') }}</div>
+                    <div class="table-list__value">
+                        <div class="table-list__text">{{ formatNumber(market.volume, 2) }}</div>
+                    </div>
+                </td>
+                <td class="mob-hide-alt">
+                    <div class="table-list__subtitle mob-hide-alt">{{ $t('Actions') }}</div>
+                    <div class="table-list__value">
+                        <div class="table-list__link">
+                            <a href="#!">{{ $t('Trade') }}</a>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+        <!-- tbody end -->
+
+        <!-- tfood start -->
+        <tfoot class="table-result">
+            <tr>
+                <td colspan="100">
+                    <div v-if="markets.length == 0" class="table-result__notfound">
+                        <span class="table-result__notfound-icon">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path class="table-result__notfound-color" d="M21 13V11C21 7.73081 21 6.09621 20.3272 4.86413C19.8219 3.93873 19.0613 3.17807 18.1359 2.67277C16.9038 2 15.2692 2 12 2V2C8.73081 2 7.09621 2 5.86413 2.67277C4.93873 3.17807 4.17807 3.93873 3.67277 4.86413C3 6.09621 3 7.73081 3 11V12.5C3 16.2433 3 18.1149 3.87311 19.4735C4.29935 20.1368 4.86322 20.7006 5.52648 21.1269C6.88505 22 8.7567 22 12.5 22V22H13" stroke="#222628"/>
+                                <line class="table-result__notfound-color" x1="15.5" y1="13.5" x2="7.5" y2="13.5"/>
+                                <line class="table-result__notfound-color" x1="15.5" y1="10.5" x2="7.5" y2="10.5"/>
+                                <line class="table-result__notfound-color" x1="11.5" y1="7.5" x2="7.5" y2="7.5"/>
+                                <rect class="table-result__notfound-color color-yellow" x="14.8335" y="14.8335" width="7.08333" height="7.08333" rx="3.54167"/>
+                                <line class="table-result__notfound-color color-yellow" x1="21.1803" y1="21.3066" x2="22.5565" y2="22.6829"/>
+                            </svg>
+                        </span>
+                        <span class="table-result__notfound-text">{{ $t('No markets found.') }}</span>
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+        <!-- tfood end -->
+
+    </table>
+    <!-- tables end -->
+
+</div>
+<!-- table components end -->
+<market-channel></market-channel>
+</app-layout>

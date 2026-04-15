@@ -1,0 +1,48 @@
+<app-layout>
+    <Head>
+        <title>{{ market.data.name }} {{ $t('Market')}}</title>
+        <meta name="description" content="">
+    </Head>
+    <market-channel></market-channel>
+    <div class="trade">
+
+        <!-- trade head start -->
+        <div class="trade-head">
+            <div class="trade-head__row-left">
+                <div class="trade-head__block-top">
+                    <markets-options-stats :quotes="quotes" :market="market.data"></markets-options-stats>
+                </div>
+                <!-- module head start -->
+                <div class="module-head mobile-head-title">
+                    <div class="module-orderopen__navigation">
+                        <div @click="setFirstTab('orderbook')" :class="{'module-orderopen__navigation-active': mobileFirstTab == 'orderbook'}" class="module-orderopen__navigation-title"><h4>{{ $t('Orderbook') }}</h4></div>
+                        <div @click="setFirstTab('chart')" :class="{'module-orderopen__navigation-active': mobileFirstTab == 'chart'}" class="module-orderopen__navigation-title"><h4>{{ $t('Chart') }}</h4></div>
+                        <div @click="setFirstTab('trades')" :class="{'module-orderopen__navigation-active': mobileFirstTab == 'trades'}" class="module-orderopen__navigation-title"><h4>{{ $t('Trades') }}</h4></div>
+                    </div>
+                </div>
+                <div class="trade-head__block-middle" v-if="mobileFirstTab == 'orderbook' || mobileFirstTab == 'chart'">
+                    <div class="trade-head__right w-full-force chart-height" v-if="mobileFirstTab == 'chart' || !isMobile">
+                        <img v-if="!chartLoaded" width="50" class="loader-img" src="/images/loader.gif" />
+                        <iframe class="chartDisabled" :class="{'chartActive': chartLoaded}" @load="toggleIframe" scrolling="no"  :key="chartIteration" id="market-chart" :src="chartUrl" width="100%" height="500"></iframe>
+
+
+                    </div>
+                </div>
+                <div class="trade-body__row mob-order-open">
+                    <options-open-orders :market="market.data"></options-open-orders>
+                </div>
+            </div>
+
+            <div class="trade-head__row-right">
+                <options-order-form :fee="fee" :market="market.data"></options-order-form>
+
+                <options-trades v-if="mobileFirstTab == 'trades' || !isMobile" :market="market.data"></options-trades>
+            </div>
+
+        </div>
+        <!-- trade head  end -->
+
+        <orderbook-channel :market="market.data"></orderbook-channel>
+        <binance-socket :market="market.data" />
+    </div>
+</app-layout>

@@ -1,0 +1,386 @@
+<app-layout>
+    <h1 class="mb-8 font-bold text-3xl">
+        <Link class="text-indigo-400 hover:text-indigo-600" :href="route('admin.markets')">Markets</Link>
+        - {{ subTitle }}
+    </h1>
+    <trashed-message v-if="isEdit && market.deleted_at" class="mb-6" @restore="restore">
+        This market has been deleted.
+    </trashed-message>
+    <div class="bg-white rounded shadow w-full lg:w-1/2">
+        <form @submit.prevent="submit">
+            <div class="p-8 -mr-6 -mb-8 flex flex-wrap">
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">General Information</div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label d-block">Base Currency:</label>
+                    <t-rich-select
+                        :options="currencies"
+                        v-model="form.base_currency_id"
+                        placeholder="Select currency"
+                        value-attribute="id"
+                        text-attribute="name"
+                    >
+                        <template
+                            slot="label"
+                            slot-scope="{ className, option, query }"
+                        >
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <span>{{ option.text }}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-select>
+                    <div v-if="errors.base_currency_id" class="form-error text-red-400">{{ errors.base_currency_id }}</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label d-block">Quote Currency:</label>
+                    <t-rich-select
+                        v-model="form.quote_currency_id"
+                        :options="currencies"
+                        placeholder="Select currency"
+                        value-attribute="id"
+                        text-attribute="name"
+                    >
+                        <template
+                            slot="label"
+                            slot-scope="{ className, option, query }"
+                        >
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <span>{{ option.text }}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-select>
+                    <div v-if="errors.quote_currency_id" class="form-error text-red-400">{{ errors.quote_currency_id }}</div>
+                </div>
+
+                <text-input v-model="form.name" :error="errors.name" class="pr-6 pb-8 w-full lg:w-1/2" label="Name" />
+
+                <text-input v-model="form.last" :error="errors.last" class="pr-6 pb-8 w-full lg:w-1/2" label="Market Price" />
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Trading Rules</div>
+                </div>
+
+                <text-input v-model="form.base_precision" :error="errors.base_precision" class="pr-6 pb-8 w-full lg:w-1/2" label="Base Currency Precision" />
+                <text-input v-model="form.quote_precision" :error="errors.quote_precision" class="pr-6 pb-8 w-full lg:w-1/2" label="Quote Currency Precision" />
+
+                <text-input v-model="form.min_trade_size" :error="errors.min_trade_size" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Trade Amount" />
+                <text-input v-model="form.max_trade_size" :error="errors.max_trade_size" class="pr-6 pb-8 w-full lg:w-1/2" label="Maximum Trade Amount" />
+
+                <text-input v-model="form.min_trade_value" :error="errors.min_trade_value" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Order Size" />
+                <text-input v-model="form.max_trade_value" :error="errors.max_trade_value" class="pr-6 pb-8 w-full lg:w-1/2" label="Maximum Order Size" />
+
+                <text-input v-model="form.min_market_buy_amount" :error="errors.min_market_buy_amount" class="pr-6 pb-8 w-full lg:w-1/2" label="Min Market Buy Amount (Quote Currency)" />
+
+                <text-input v-model="form.base_ticker_size" :error="errors.base_ticker_size" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Amount Movement" />
+                <text-input v-model="form.quote_ticker_size" :error="errors.quote_ticker_size" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Price Movement" />
+
+                <text-input v-model="form.discount" :error="errors.discount" class="pr-6 pb-8 w-full lg:w-1/2" label="Ask Spread (in % 0:100)" />
+
+                <text-input v-model="form.discount_bid" :error="errors.discount_bid" class="pr-6 pb-8 w-full lg:w-1/2" label="Bid Spread (in % 0:100)" />
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label d-block">Chart Type:</label>
+                    <t-rich-select
+                        :options="[{'id': 'internal', 'name': 'Internal'},{'id': 'liquidity', 'name': 'From Liquidity Provider'},{'id': 'custom', 'name': 'External Custom Market'}]"
+                        v-model="form.is_tradingview"
+                        placeholder="Select currency"
+                        value-attribute="id"
+                        text-attribute="name"
+                    >
+                        <template
+                            slot="label"
+                            slot-scope="{ className, option, query }"
+                        >
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <span>{{ option.text }}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-select>
+                    <div v-if="errors.base_currency_id" class="form-error text-red-400">{{ errors.base_currency_id }}</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">External Chart Data</div>
+                    <p class="text-sm text-gray-500 mt-2">Enable this to fetch chart candles from external exchanges (Binance, MEXC, Bybit) instead of internal data. Data is cached automatically.</p>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Use External Chart Data</label>
+                    <t-toggle v-model="form.switch_chart" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2" v-if="form.switch_chart">
+                    <label class="form-label d-block">Chart Data Source:</label>
+                    <t-rich-select
+                        :options="chartSourceOptions"
+                        v-model="form.chart_source"
+                        placeholder="Select exchange"
+                        value-attribute="id"
+                        text-attribute="name"
+                    >
+                        <template
+                            slot="label"
+                            slot-scope="{ className, option, query }"
+                        >
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <span>{{ option.text }}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-select>
+                    <div v-if="errors.chart_source" class="form-error text-red-400">{{ errors.chart_source }}</div>
+                </div>
+
+                <text-input v-if="form.switch_chart" v-model="form.chart_symbol" :error="errors.chart_symbol" class="pr-6 pb-8 w-full lg:w-1/2" label="External Symbol (e.g. BTCUSDT)" placeholder="Leave empty to auto-detect" />
+
+                <text-input v-if="form.is_tradingview == 'custom'" v-model="form.custom_market_path" :error="errors.custom_market_path" class="pr-6 pb-8 w-full lg:w-1/2" label="Custom Market Name" />
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label d-block">Default Chart Resolution:</label>
+                    <t-rich-select
+                        :options="chartResolutionOptions"
+                        v-model="form.chart_default_resolution"
+                        placeholder="Select resolution"
+                        value-attribute="id"
+                        text-attribute="name"
+                    >
+                        <template slot="label" slot-scope="{ className, option, query }">
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <span>{{ option.text }}</span>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-select>
+                    <div v-if="errors.chart_default_resolution" class="form-error text-red-400">{{ errors.chart_default_resolution }}</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Market Status</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Market Visibility</label>
+                    <t-toggle v-model="form.status" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Market Trade Allowed</label>
+                    <t-toggle v-model="form.trade_status" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Market Buy Orders Allowed</label>
+                    <t-toggle v-model="form.buy_order_status" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Market Sell Orders Allowed</label>
+                    <t-toggle v-model="form.sell_order_status" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Market Cancel Orders Allowed</label>
+                    <t-toggle v-model="form.cancel_order_status" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Has Futures?</label>
+                    <t-toggle v-model="form.has_futures" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <label class="form-label block mr-2 mb-3">Has Options?</label>
+                    <t-toggle v-model="form.has_options" />
+                </div>
+
+                <text-input v-model="form.options_min_amount" :error="errors.options_min_amount" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Option Position Amount" />
+                <text-input v-model="form.options_max_amount" :error="errors.options_max_amount" class="pr-6 pb-8 w-full lg:w-1/2" label="Maximum Option Position Amount" />
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Meme?</label>
+                    <t-toggle v-model="form.is_meme" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Layer 1?</label>
+                    <t-toggle v-model="form.is_layer_one" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Layer 2?</label>
+                    <t-toggle v-model="form.is_layer_two" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Innovation?</label>
+                    <t-toggle v-model="form.is_innovation" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is AI?</label>
+                    <t-toggle v-model="form.is_ai" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is DeFi?</label>
+                    <t-toggle v-model="form.is_defi" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is GameFi?</label>
+                    <t-toggle v-model="form.is_gamefi" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is PoW?</label>
+                    <t-toggle v-model="form.is_pow" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Fan Tokens?</label>
+                    <t-toggle v-model="form.is_fan_tokens" />
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is NFT?</label>
+                    <t-toggle v-model="form.is_nft" />
+                </div>
+
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Custom Liquidity</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <label class="form-label block mr-2 mb-3">Enable Custom Liquidity?</label>
+                    <t-toggle v-model="form.custom_liquidity" />
+                </div>
+
+                <template v-if="form.custom_liquidity">
+                    <!-- Price Boundaries -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Price Boundaries</div>
+                        <p class="text-sm text-gray-500">Set absolute price limits to prevent the bot from going outside these bounds.</p>
+                    </div>
+
+                    <text-input v-model="form.bot_price_floor" :error="errors.bot_price_floor" class="pr-6 pb-8 w-full lg:w-1/2" label="Price Floor (Minimum)" placeholder="e.g., 0.001" />
+
+                    <text-input v-model="form.bot_price_ceiling" :error="errors.bot_price_ceiling" class="pr-6 pb-8 w-full lg:w-1/2" label="Price Ceiling (Maximum)" placeholder="e.g., 100" />
+
+                    <text-input v-model="form.bot_current_price" :error="errors.bot_current_price" class="pr-6 pb-8 w-full lg:w-1/2" label="Starting Price (Current)" placeholder="Leave empty to use last price" />
+
+                    <!-- Trend Configuration -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Trend Configuration</div>
+                        <p class="text-sm text-gray-500">Configure the overall market trend direction and strength.</p>
+                    </div>
+
+                    <div class="pr-6 pb-8 w-full lg:w-1/2">
+                        <label class="form-label d-block">Trend Direction:</label>
+                        <t-rich-select
+                            :options="trendDirectionOptions"
+                            v-model="form.bot_trend_direction"
+                            placeholder="Select trend"
+                            value-attribute="id"
+                            text-attribute="name"
+                        >
+                            <template slot="label" slot-scope="{ className, option, query }">
+                                <div class="flex">
+                                    <div class="flex flex-col">
+                                        <span>{{ option.text }}</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </t-rich-select>
+                        <div v-if="errors.bot_trend_direction" class="form-error text-red-400">{{ errors.bot_trend_direction }}</div>
+                    </div>
+
+                    <div class="pr-6 pb-8 w-full lg:w-1/2">
+                        <label class="form-label d-block">Trend Strength (0.0 - 1.0):</label>
+                        <input type="range" v-model="form.bot_trend_strength" min="0" max="1" step="0.05" class="w-full" />
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>Weak (0)</span>
+                            <span class="font-medium">{{ form.bot_trend_strength }}</span>
+                            <span>Strong (1)</span>
+                        </div>
+                    </div>
+
+                    <!-- Volatility Settings -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Volatility Settings</div>
+                        <p class="text-sm text-gray-500">Control how much the price fluctuates between cycles.</p>
+                    </div>
+
+                    <text-input v-model="form.bot_volatility" :error="errors.bot_volatility" class="pr-6 pb-8 w-full lg:w-1/2" label="Base Volatility (%)" placeholder="e.g., 0.02 for 2%" />
+
+                    <text-input v-model="form.bot_volatility_burst_chance" :error="errors.bot_volatility_burst_chance" class="pr-6 pb-8 w-full lg:w-1/2" label="Volatility Burst Chance (%)" placeholder="e.g., 0.05 for 5%" />
+
+                    <!-- Order Book Settings -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Order Book Settings</div>
+                        <p class="text-sm text-gray-500">Configure order book depth and spread.</p>
+                    </div>
+
+                    <text-input v-model="form.bot_orderbook_depth" :error="errors.bot_orderbook_depth" class="pr-6 pb-8 w-full lg:w-1/2" label="Order Book Depth (per side)" placeholder="e.g., 20" />
+
+                    <text-input v-model="form.bot_spread_percentage" :error="errors.bot_spread_percentage" class="pr-6 pb-8 w-full lg:w-1/2" label="Bid-Ask Spread (%)" placeholder="e.g., 0.001 for 0.1%" />
+
+                    <!-- Trade Volume Settings -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Trade Volume Settings</div>
+                        <p class="text-sm text-gray-500">Configure trade amounts and frequency.</p>
+                    </div>
+
+                    <text-input v-model="form.custom_liquidity_start_amount" :error="errors.custom_liquidity_start_amount" class="pr-6 pb-8 w-full lg:w-1/2" label="Min Trade Amount" />
+
+                    <text-input v-model="form.custom_liquidity_end_amount" :error="errors.custom_liquidity_end_amount" class="pr-6 pb-8 w-full lg:w-1/2" label="Max Trade Amount" />
+
+                    <div class="pr-6 pb-8 w-full lg:w-1/2">
+                        <label class="form-label d-block">Trade Frequency (0-100%):</label>
+                        <input type="range" v-model="form.bot_trade_frequency" min="0" max="100" step="5" class="w-full" />
+                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                            <span>Rare (0%)</span>
+                            <span class="font-medium">{{ form.bot_trade_frequency }}%</span>
+                            <span>Frequent (100%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Cycle Interval Settings -->
+                    <div class="pr-6 pb-8 w-full">
+                        <div class="font-weight-bold text-lg border-b mt-2 mb-2 pb-2 font-medium text-gray-600">Update Timing</div>
+                        <p class="text-sm text-gray-500">Set flexible cycle intervals in milliseconds. The bot randomly picks a delay between min and max for natural, unpredictable timing.</p>
+                    </div>
+
+                    <text-input v-model="form.bot_cycle_interval_min" :error="errors.bot_cycle_interval_min" class="pr-6 pb-8 w-full lg:w-1/2" label="Min Cycle Interval (ms)" placeholder="e.g., 500 for 0.5 seconds" />
+
+                    <text-input v-model="form.bot_cycle_interval_max" :error="errors.bot_cycle_interval_max" class="pr-6 pb-8 w-full lg:w-1/2" label="Max Cycle Interval (ms)" placeholder="e.g., 3000 for 3 seconds" />
+
+                    <div class="pr-6 pb-8 w-full">
+                        <p class="text-xs text-gray-400">Examples: 500ms = 0.5s, 1000ms = 1s, 2500ms = 2.5s, 5000ms = 5s</p>
+                    </div>
+                </template>
+            </div>
+            <div class="px-8 py-4 bg-gray-100 border-t border-gray-200 flex items-center">
+                <button v-if="isEdit && !market.deleted_at" class="focus:outline-none text-red-600 hover:underline" tabindex="-1" type="button" @click="destroy">Delete Market</button>
+
+                <loading-button :loading="sending" class="btn-indigo ml-auto" type="submit">
+                    <svg v-show="sending" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    {{ actionButtonTitle }}
+                </loading-button>
+            </div>
+        </form>
+    </div>
+</app-layout>

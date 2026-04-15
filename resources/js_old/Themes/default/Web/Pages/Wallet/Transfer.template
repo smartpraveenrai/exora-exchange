@@ -1,0 +1,126 @@
+<app-layout>
+    <Head>
+        <title>{{ $t('Transfer')}}</title>
+        <meta name="description" content="">
+    </Head>
+    <!-- components title start -->
+    <div class="components-title">
+        <h2 class="text-center">{{ $t('Transfer between accounts') }}</h2>
+    </div>
+    <!-- components title end -->
+
+    <wallet-overview :page="'transfer'"/>
+
+    <!-- table components start -->
+    <div id="transfer-container" class="table-components">
+        <div class="flex components-filter__item swap-inner rounded-lg flex flex-col mt-10 md:mt-0 relative">
+            <!-- 1) From label only -->
+            <div class="pb-2 w-full">
+                <label class="swap-block float-left">{{ $t('From') }}: <strong>{{ form.direction === 'to_trade' ? $t('Funding Account') : $t('Trade Account') }}</strong></label>
+            </div>
+            <!-- swap icon between From and To -->
+            <div class="w-full">
+                <img @click="swapDirection" src="/images/swap.png" width="32" class="m-auto cursor-pointer exchange-coins" />
+            </div>
+            <!-- 2) To label only -->
+            <div class="pb-6 w-full">
+                <label>{{ $t('To') }}: <strong>{{ form.direction === 'to_trade' ? $t('Trade Account') : $t('Funding Account') }}</strong></label>
+            </div>
+
+            <div class="pt-6 w-full">
+                <label for="text-input-16" class="form-label">{{ $t('Select coin:') }}</label>
+            </div>
+            <!-- 3) Separate coin dropdown -->
+            <div class="pb-6 w-full">
+                <div>
+                    <t-rich-user-select
+                        v-model="form.currency_id"
+                        :options="currencyOptions"
+                        v-on:change="onCurrencyChange"
+                        :placeholder="$t('Select')"
+                        value-attribute="id"
+                        text-attribute="name"
+                        :clearable="true"
+                    >
+                        <template slot="label" slot-scope="{ className, option, query }">
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <div class="swap-label flex items-stretch">
+                                        <img :src="option.raw.logo" width="28" />
+                                        <span class="pt-1 ml-5">{{ option.text }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template slot="option" slot-scope="{ className, option, query }">
+                            <div class="flex">
+                                <div class="flex flex-col">
+                                    <div class="flex items-stretch pt-2 pb-2 pl-2">
+                                        <img :src="option.raw.logo" width="28" />
+                                        <span class="pt-1 ml-5">{{ option.text }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </t-rich-user-select>
+                </div>
+            </div>
+            <div class="pb-6 w-full">
+                <div class="">
+                    <text-user-input-badge @clickBadge="setMaxAmount()" :badge="$t('MAX')" @keyup.native="(e) => clearInput(e)" @keypress.native="(e) => handleInput(e)" @paste.prevent @drop.prevent v-model="form.amount" class="" label="Amount" />
+                </div>
+            </div>
+            <!-- 5) Available Balance row only -->
+            <div class="pb-6 w-full">
+                <div class="swap-block cursor-pointer module-orderform__sell-currency">
+                    <span class="text-gray-500 mr-1">{{ $t('Available Balance') }}:</span>
+                    <span v-if="!processing_balance" @click="injectBalance" class="swap-wallet-balance">{{ balance }}</span>
+                    <span v-if="!processing_balance && form.currency_id && currencies[form.currency_id]" class="ml-1">{{ currencies[form.currency_id].name }}</span>
+                    <svg v-show="processing_balance" class="animate-spin ml-2 mr-2 h-4 w-4 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+            </div>
+            <!-- 6) Transfer button -->
+            <div class="pb-2 w-full">
+                <div class="form-components__block">
+                    <div class="form-components__block-item block-button">
+                        <button @click="submitTransfer" :class="{'disabled': !$page.props.user}" class="form-components__block-button">{{ $t($page.props.user ? 'Transfer' : 'Login to continue') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commission confirmation modal -->
+    <jet-dialog-modal :show="showCommissionModal" @close="cancelCommission">
+        <template #title>
+            {{ $t('Transfer fee confirmation') }}
+        </template>
+        <template #content>
+            <div>
+                <p class="mb-2">
+                    {{ $t('A transfer fee will be applied when moving funds from Trading to Funding Account.') }}
+                </p>
+                <p>
+                    {{ $t('Fee') }}: <strong>{{ commissionPercent }}%</strong>
+                    <span v-if="form.amount"> ({{ $t('Approx.') }} {{ commissionAmountFormatted }} <span v-if="form.currency_id && currencies[form.currency_id]">{{ currencies[form.currency_id].name }}</span>)</span>
+                </p>
+                <p v-if="baselineUsd && !isUserExcludedFromTransferFee" class="mt-2 text-sm text-gray-600">
+                    {{ $t('Remaining to lift the fee') }}: <strong>{{ remainingToWaiveUsdFormatted }} USD</strong>
+                </p>
+                <p class="mt-2">{{ $t('Do you agree to proceed?') }}</p>
+            </div>
+        </template>
+        <template #footer>
+            <jet-secondary-button @click.native="cancelCommission">
+                {{ $t('Cancel') }}
+            </jet-secondary-button>
+            <jet-button class="ml-2" :class="{'opacity-25': processing}" :disabled="processing" @click.native="confirmCommissionAgree">
+                {{ $t('Agree and transfer') }}
+            </jet-button>
+        </template>
+    </jet-dialog-modal>
+    <!-- table components end -->
+</app-layout>

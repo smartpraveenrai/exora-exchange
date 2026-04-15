@@ -1,0 +1,63 @@
+<app-layout>
+    <div class="py-10 pt-0">
+        <div class="components-title mt-4">
+            <h2 class="">{{ $t('Wallets') }}</h2>
+        </div>
+        <wallet-overview :page="'overview'"/>
+        <!-- Account Overview -->
+        <div class="bordered-dark rounded p-5 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-xl font-semibold">{{ $t ? $t('Account Overview') : 'Account Overview' }}</h3>
+                    <div class="text-sm text-gray-500 mt-1">{{ $t ? $t('Manage your profile, security, and funds from one place.') : 'Manage your profile, security, and funds from one place.' }}</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-gray-500 text-balance">{{ $t ? $t('Estimated Balance') : 'Estimated Balance' }}</div>
+                    <div class="text-2xl font-bold">≈ {{ Number(totalBalanceUSD || 0).toFixed(2) }}$</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Asset Allocation Chart -->
+        <div class="bordered-dark rounded p-5 mb-8" v-if="wallets">
+            <div class="flex flex-col md:flex-row gap-6 items-center chart-flex-row">
+                <div class="flex-0">
+                    <simple-pie :data="assetAllocationData" :size="220" :thickness="28" />
+                </div>
+                <div class="flex-1 w-full">
+                    <h4 class="text-lg font-semibold mb-3">{{ $t ? $t('Asset Allocation') : 'Asset Allocation' }}</h4>
+                    <div v-if="assetAllocationData.length" class="space-y-2">
+                        <div v-for="(d, idx) in assetAllocationData" :key="idx" class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span :style="{background: d.color, width: '10px', height: '10px', display: 'inline-block', borderRadius: '2px'}"></span>
+                                <span class="font-medium">{{ d.label }}</span>
+                            </div>
+                            <div class="text-right text-sm">
+                                <div class="font-semibold">≈ {{ Number(d.value || 0).toFixed(2) }}$</div>
+                                <div class="text-gray-500">{{ assetTotalUSD > 0 ? ((d.value / assetTotalUSD) * 100).toFixed(2) : '0.00' }}%</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else class="text-gray-500">{{ $t ? $t('No assets to display yet.') : 'No assets to display yet.' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-gray-600 mb-8 hidden-in-mobile">{{ $t('Please choose which wallets you want to view:') }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 hidden-in-mobile">
+            <button type="button"
+                    @click="$inertia.visit(route('wallets'))"
+                    class="w-full border rounded-lg p-6 pr-12 text-left hover:border-indigo-500 hover:shadow transition bordered-dark link-card">
+                <div class="text-lg font-medium mb-2">{{ $t('Funding') }}</div>
+                <div class="text-sm text-gray-500">{{ $t('Open Exchange Wallets.') }}</div>
+            </button>
+
+            <button type="button"
+                    @click="$inertia.visit(route('wallets.trading'))"
+                    class="w-full border rounded-lg p-6 pr-12 text-left hover:border-indigo-500 hover:shadow transition bordered-dark link-card">
+                <div class="text-lg font-medium mb-2">{{ $t('Trading') }}</div>
+                <div class="text-sm text-gray-500">{{ $t('Open Trading Wallets.') }}</div>
+            </button>
+        </div>
+    </div>
+</app-layout>

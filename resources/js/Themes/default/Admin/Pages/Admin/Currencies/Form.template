@@ -1,0 +1,478 @@
+<app-layout>
+    <h1 class="mb-8 font-bold text-3xl">
+        <Link class="text-indigo-400 hover:text-indigo-600" :href="route('admin.currencies')">Currencies</Link>
+        - {{ subTitle }}
+    </h1>
+    <trashed-message v-if="isEdit && currency.deleted_at" class="mb-6" @restore="restore">
+        This currency has been deleted.
+    </trashed-message>
+    <div class="bg-white rounded shadow overflow-hidden lg:w-1/2">
+        <form @submit.prevent="submit">
+            <div class="p-8 -mr-6 -mb-8 flex flex-wrap">
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">General Information</div>
+                </div>
+
+                <text-input v-model="form.name" :error="errors.name" class="pr-6 pb-8 w-full lg:w-1/2" label="Name" />
+
+                <text-input v-model="form.decimals" :error="errors.decimals" class="pr-6 pb-4 lg:w-1/2" label="Decimals" />
+
+                <text-input v-if="!form.networks.includes(3) && !form.networks.includes(6) && !form.networks.includes(8)" v-model="form.symbol" :error="errors.symbol" class="pr-6 pb-8 w-full lg:w-1/2" label="Symbol" />
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Currency Status</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Currency Visibility</label>
+                    <t-toggle v-model="form.status" />
+                    <div class="text-red-600 mb-3" v-if="errors.status">
+                        {{ errors.status }}
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Deposits Allowed</label>
+                    <t-toggle v-model="form.deposit_status" />
+                    <div class="text-red-600 mb-3" v-if="errors.deposit_status">
+                        {{ errors.deposit_status }}
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Is Stable Coin?</label>
+                    <t-toggle v-model="form.is_stable" />
+                    <div class="text-red-600 mb-3" v-if="errors.is_stable">
+                        {{ errors.is_stable }}
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Has Memo?</label>
+                    <t-toggle v-model="form.has_payment_id" />
+                    <div class="text-red-600 mb-3" v-if="errors.has_payment_id">
+                        {{ errors.has_payment_id }}
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Withdrawals Allowed</label>
+                    <t-toggle v-model="form.withdraw_status" />
+                    <div class="text-red-600 mb-3" v-if="errors.withdraw_status">
+                        {{ errors.withdraw_status }}
+                    </div>
+                </div>
+
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Networks</div>
+                    <div>
+                    <empty-column></empty-column>
+
+                        <select-input v-model="form.type" :error="errors.type" class="pr-6 pb-8 w-full lg:w-1/2" label="Type">
+                            <option value="coin">Coin</option>
+                            <option value="fiat">Fiat</option>
+                        </select-input>
+
+                        <div v-if="form.type == 'coin'" class="pr-6 pb-2 w-full lg:w-1/2">
+                            <label class="form-label block mr-2 mb-3">Is Token?</label>
+                            <t-toggle v-model="form.is_token" />
+                            <div class="text-red-600 mb-3" v-if="errors.is_token">
+                                {{ errors.is_token }}
+                            </div>
+                        </div>
+                        <br/>
+
+                        <div class="text-red-600 mb-3" v-if="errors.networks">
+                            {{ errors.networks }}
+                        </div>
+
+                        <div v-for="network in networks" v-if="form.type == network.type" class="pr-6 pb-2 w-full lg:w-1/2">
+                            <label @click="setNetwork(network)"  class="form-label mr-2 d-inline-block">{{ network.name }}</label>
+                            <t-checkbox name="networks" v-model="form.networks" :value="network.id" />
+                        </div>
+
+                        <div class="bg-gray-200 mt-5 p-5 rounded" v-if="form.networks.includes(1) || form.networks.includes(3) || form.networks.includes(6) || form.networks.includes(8) || form.networks.includes(16) || form.networks.includes(21) || form.networks.includes(97)">
+                            <div v-if="form.networks.includes(1)" class="">Coinpayments Currency</div>
+                            <t-rich-select v-if="form.networks.includes(1)"
+                                       :options="coinpaymentCoins"
+                                       v-model="coinpaymentSelected"
+                                       placeholder="Attach coin to this currency"
+                                       value-attribute="symbol"
+                                       text-attribute="name"
+                                       class="pr-6 pb-8 w-full"
+                            >
+                                <template
+                                    slot="label"
+                                    slot-scope="{ className, option, query }"
+                                >
+                                    <div class="flex">
+                                        <div class="flex flex-col">
+                                            <span>{{ option.value }} - {{ option.text }}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template
+                                    slot="option"
+                                    slot-scope="{ index, isHighlighted, isSelected, className, option, query }"
+                                >
+                                    <div :class="className">
+                                        <div class="flex flex-col w-full ml-2 text-gray-800">
+                                            <span class="text-sm leading-tight text-gray-700"><strong>{{ option.value }}</strong>
+                                                - {{ option.text }}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </t-rich-select>
+                            <div v-if="errors.alt_symbol" class="form-error text-red-400">{{ errors.alt_symbol }}</div>
+
+                            <text-input v-if="form.networks.includes(1)" v-model="form.coinpayments_description" :error="errors.coinpayments_description" class="pr-6 pb-10 w-full" label="Coinpayments Network Name" />
+
+                            <div v-if="form.networks.includes(3) || form.networks.includes(6) || form.networks.includes(8) || form.networks.includes(8) || form.networks.includes(16) || form.networks.includes(21) || form.networks.includes(97)" class="mb-5 text-red-500"> IMPORTANT: Fill the SYMBOL, CONTRACT fields carefully. Any mistake would cause deposit, withdrawal, and currency amount issues.</div>
+
+                            <text-input v-if="form.networks.includes(3)" v-model="form.contract" :error="errors.contract" class="pr-6 pb-4 w-full" label="ERC-20 Contract" />
+                            <text-input v-if="form.networks.includes(6)" v-model="form.bep_contract" :error="errors.bep_contract" class="pr-6 pb-4 w-full" label="BEP-20 Contract" />
+                            <text-input v-if="form.networks.includes(8)" v-model="form.trc_contract" :error="errors.trc_contract" class="pr-6 pb-4 w-full" label="TRC-20 Contract" />
+                            <text-input v-if="form.networks.includes(21)" v-model="form.sol_contract" :error="errors.sol_contract" class="pr-6 pb-4 w-full" label="Solana SPL Mint Address" />
+
+                            <text-input v-if="form.networks.includes(16)" v-model="form.matic_contract" :error="errors.matic_contract" class="pr-6 pb-4 w-full" label="POL-20 Contract" />
+                            <text-input v-if="form.networks.includes(97)" v-model="form.custom_contract" :error="errors.custom_contract" class="pr-6 pb-4 w-full" label="CUSTOMTOKEN Token Contract" />
+
+                            <text-input v-model="form.decimals" :error="errors.decimals" class="pr-6 pb-4 w-full" label="Decimals" />
+
+                            <text-input v-if="form.networks.includes(3) || form.networks.includes(6) || form.networks.includes(8) || form.networks.includes(21) || form.networks.includes(16) || form.networks.includes(97)" v-model="form.symbol" :error="errors.symbol" class="pr-6 pb-4 w-full" label="Symbol" />
+
+                        </div>
+                    </div>
+                    <div class="border mt-5 p-5 rounded" v-if="form.networks.includes(4)">
+
+                        <text-input v-model="form.decimals" :error="errors.decimals" class="mb-5 pr-6 pb-4 w-full lg:w-1/2" label="Decimals" />
+
+                        <div class="pr-6 pb-8 w-full lg:w-1/2">
+                            <label class="form-label block mr-2 mb-3">Enable Bank Transfers</label>
+                            <t-toggle v-model="form.bank_status" />
+                            <div v-if="errors.bank_status" class="form-error text-red-400">{{ errors.bank_status }}</div>
+                        </div>
+
+                        <select-input v-if="form.bank_status" v-model="form.bank_account" :error="errors.bank_account" class="pr-6 pb-8 w-full lg:w-1/2" label="Bank Accounts">
+                            <option v-for="account in bankAccounts" :value="account.id">{{ account.name }}</option>
+                        </select-input>
+
+                        <div class="pr-6 pb-8 w-full lg:w-1/2">
+                            <label class="form-label block mr-2 mb-3">Enable Credit Card Payments</label>
+                            <t-toggle v-model="form.cc_status" />
+                            <div v-if="errors.cc_status" class="form-error text-red-400">{{ errors.cc_status }}</div>
+                        </div>
+
+                        <text-input v-if="form.cc_status" v-model="form.cc_exchange_rate" :error="errors.cc_exchange_rate" class="pr-6 pb-4 w-full" label="Exchange Rate" />
+                        <small v-if="form.cc_status"><i>The Exchange Rate is used to get a conversion rate against USD. Set value to <strong>1</strong> if it is USD, which means <strong>1:1 ratio</strong> (e.g for EUR set <strong>1.17</strong>, which means 1:1.17 ratio). This conversion rate is required, so you can charge users in USD (US Dollar) amount using Stripe API.</i></small>
+                    </div>
+
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Deposit & Withdrawal Rules</div>
+                </div>
+
+                <text-input v-model="form.min_deposit" :error="errors.min_deposit" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Deposit Amount" />
+
+                <text-input v-if="form.networks.includes(4) || form.networks.includes(12)" v-model="form.max_deposit" :error="errors.max_deposit" class="pr-6 pb-8 w-full lg:w-1/2" label="Maximum Deposit Amount" />
+
+                <text-input v-model="form.min_withdraw" :error="errors.min_withdraw" class="pr-6 pb-8 w-full lg:w-1/2" label="Minimum Withdraw Amount" />
+
+                <text-input v-model="form.max_withdraw" :error="errors.max_withdraw" class="pr-6 pb-8 w-full lg:w-1/2" label="Maximum Withdraw Amount" />
+
+                <text-input v-if="!form.networks.includes(4)" v-model="form.min_deposit_confirmation" :error="errors.min_deposit_confirmation" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Network Confirmation" />
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Disabled Deposit Networks</div>
+                    <div>
+                        <empty-column></empty-column>
+                        <div v-for="network in networks" class="pr-6 pb-2 w-full lg:w-1/2">
+                            <label @click="setNetwork(network)"  class="form-label mr-2 d-inline-block">{{ network.name }}</label>
+                            <t-checkbox name="disabled_deposit_networks" v-model="form.disabled_deposit_networks" :value="network.id" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mt-5 mb-2 pb-4 font-medium">Disabled Withdrawal Networks</div>
+                    <div>
+                        <empty-column></empty-column>
+
+                        <div v-for="network in networks" class="pr-6 pb-2 w-full lg:w-1/2">
+                            <label  class="form-label mr-2 d-inline-block">{{ network.name }}</label>
+                            <t-checkbox name="disabled_withdrawal_networks" v-model="form.disabled_withdrawal_networks" :value="network.id" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Deposit Fees</div>
+
+                    <p>If fee set in floating (%) form, fixed fee will be ignored.</p>
+                    <p>If floating (%) fee is 0, fixed fee will be used.</p>
+                </div>
+                <text-input v-if="!form.networks.includes(3) && !form.networks.includes(6) && !form.networks.includes(8) && !form.networks.includes(16)" v-model="form.deposit_fee" :error="errors.deposit_fee" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee General (%)" />
+                <text-input v-if="!form.networks.includes(3) && !form.networks.includes(6) && !form.networks.includes(8) && !form.networks.includes(16)" v-model="form.deposit_fee_fixed" :error="errors.deposit_fee_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee General Fixed" />
+
+                <text-input v-if="form.networks.includes(3)" v-model="form.deposit_fee_erc" :error="errors.deposit_fee_erc" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee ERC20 (%)" />
+                <text-input v-if="form.networks.includes(3)" v-model="form.deposit_fee_erc_fixed" :error="errors.deposit_fee_erc_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee ERC20 Fixed" />
+
+                <text-input v-if="form.networks.includes(6)" v-model="form.deposit_fee_bep" :error="errors.deposit_fee_bep" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee BEP20 (%)" />
+                <text-input v-if="form.networks.includes(6)" v-model="form.deposit_fee_bep_fixed" :error="errors.deposit_fee_bep_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee BEP20 Fixed" />
+
+                <text-input v-if="form.networks.includes(8)" v-model="form.deposit_fee_trc" :error="errors.deposit_fee_trc" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee TRC20 (%)" />
+                <text-input v-if="form.networks.includes(8)" v-model="form.deposit_fee_trc_fixed" :error="errors.deposit_fee_trc_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee TRC20 Fixed" />
+
+                <text-input v-if="form.networks.includes(16)" v-model="form.deposit_fee_matic" :error="errors.deposit_fee_matic" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee POL20 (%)" />
+                <text-input v-if="form.networks.includes(16)" v-model="form.deposit_fee_matic_fixed" :error="errors.deposit_fee_matic_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee POL20 Fixed" />
+
+                <text-input v-if="form.networks.includes(21)" v-model="form.deposit_fee_sol" :error="errors.deposit_fee_sol" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee Solana SPL (%)" />
+                <text-input v-if="form.networks.includes(21)" v-model="form.deposit_fee_sol_fixed" :error="errors.deposit_fee_sol_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Deposit Fee Solana SPL Fixed" />
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Withdrawal Fees</div>
+
+                    <p>If fee set in floating (%) form, fixed fee will be ignored.</p>
+                    <p>If floating (%) fee is 0, fixed fee will be used.</p>
+                </div>
+                <text-input v-model="form.withdraw_fee" :error="errors.withdraw_fee" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee General (%)" />
+                <text-input v-model="form.withdraw_fee_fixed" :error="errors.withdraw_fee" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee Fixed" />
+
+                <text-input v-if="form.networks.includes(3)" v-model="form.withdraw_fee_erc" :error="errors.withdraw_fee_erc" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee ERC20 (%)" />
+                <text-input v-if="form.networks.includes(3)" v-model="form.withdraw_fee_erc_fixed" :error="errors.withdraw_fee_erc_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee ERC20 Fixed" />
+
+                <text-input v-if="form.networks.includes(6)" v-model="form.withdraw_fee_bep" :error="errors.withdraw_fee_bep" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee BEP20 (%)" />
+                <text-input v-if="form.networks.includes(6)" v-model="form.withdraw_fee_bep_fixed" :error="errors.withdraw_fee_bep_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee BEP20 Fixed" />
+
+                <text-input v-if="form.networks.includes(8)" v-model="form.withdraw_fee_trc" :error="errors.withdraw_fee_trc" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee TRC20 (%)" />
+                <text-input v-if="form.networks.includes(8)" v-model="form.withdraw_fee_trc_fixed" :error="errors.withdraw_fee_trc_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee TRC20 Fixed" />
+
+                <text-input v-if="form.networks.includes(16)" v-model="form.withdraw_fee_matic" :error="errors.withdraw_fee_matic" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee POL20 (%)" />
+                <text-input v-if="form.networks.includes(16)" v-model="form.withdraw_fee_matic_fixed" :error="errors.withdraw_fee_matic_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee POL20 Fixed" />
+
+                <text-input v-if="form.networks.includes(21)" v-model="form.withdraw_fee_sol" :error="errors.withdraw_fee_sol" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee Solana SPL (%)" />
+                <text-input v-if="form.networks.includes(21)" v-model="form.withdraw_fee_sol_fixed" :error="errors.withdraw_fee_sol_fixed" class="pr-6 pb-8 w-full lg:w-1/2" label="Withdraw Fee Solana SPL Fixed" />
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">P2P Settings</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <label class="form-label block mr-2 mb-3">Available in P2P</label>
+                    <t-toggle v-model="form.is_p2p" />
+                    <div class="text-red-600 mb-3" v-if="errors.is_p2p">
+                        {{ errors.is_p2p }}
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap w-full" v-if="form.is_p2p && form.type == 'coin'">
+
+                    <text-input v-model="form.p2p_min_order_amount" :error="errors.p2p_min_order_amount" class="pr-6 pb-8 lg:w-1/2" label="P2P Min Order Amount" />
+
+                    <text-input v-model="form.p2p_max_order_amount" :error="errors.p2p_max_order_amount" class="pr-6 pb-4 lg:w-1/2" label="P2P Max Order Amount" />
+
+                    <text-input v-model="form.p2p_maker_buy_fee" :error="errors.p2p_maker_buy_fee" class="pr-6 pb-8 lg:w-1/2" label="P2P Maker Buy Processing Fee (%)" />
+
+                    <text-input v-model="form.p2p_maker_sell_fee" :error="errors.p2p_maker_sell_fee" class="pr-6 pb-4 lg:w-1/2" label="P2P Maker Sell Processing Fee (%)" />
+
+                    <text-input v-model="form.p2p_taker_buy_fee" :error="errors.p2p_taker_buy_fee" class="pr-6 pb-8 lg:w-1/2" label="P2P Taker Buy Processing Fee (%)" />
+
+                    <text-input v-model="form.p2p_taker_sell_fee" :error="errors.p2p_taker_sell_fee" class="pr-6 pb-4 lg:w-1/2" label="P2P Taker Sell Processing Fee (%)" />
+
+                    <div class="flex w-full">
+                        <small>
+                        - A "Maker" refers to a trader who posts P2P Ads to buy or sell crypto.
+                        </small>
+                    </div>
+
+                    <div class="flex w-full mb-10">
+                        <small>
+                            - Taker is a user who places a bid on P2P buy/sell advertisements.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Merchant Acquiring Settings</div>
+                    <p class="text-gray-500 text-sm mb-4">Configure this currency for use in the Merchant Acquiring module (payment gateway for merchants).</p>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Enable for Merchant Acquiring</label>
+                    <t-toggle v-model="form.is_merchant" />
+                    <div class="text-red-600 mb-3" v-if="errors.is_merchant">
+                        {{ errors.is_merchant }}
+                    </div>
+                    <small class="text-gray-500">Allow merchants to accept payments in this currency</small>
+                </div>
+
+                <div class="flex flex-wrap w-full" v-if="form.is_merchant && form.type == 'coin'">
+                    <text-input v-model="form.merchant_fee_percent" :error="errors.merchant_fee_percent" class="pr-6 pb-8 lg:w-1/2" label="Merchant Processing Fee (%)" />
+
+                    <text-input v-model="form.merchant_confirmations" :error="errors.merchant_confirmations" class="pr-6 pb-8 lg:w-1/2" label="Required Confirmations" />
+
+                    <text-input v-model="form.merchant_min_amount_usd" :error="errors.merchant_min_amount_usd" class="pr-6 pb-8 lg:w-1/2" label="Minimum Invoice Amount (USD)" />
+
+                    <text-input v-model="form.merchant_max_amount_usd" :error="errors.merchant_max_amount_usd" class="pr-6 pb-8 lg:w-1/2" label="Maximum Invoice Amount (USD)" />
+
+                    <div class="pr-6 pb-8 w-full">
+                        <label class="form-label block mr-2 mb-3">Enabled Networks for Merchant Acquiring</label>
+                        <p class="text-gray-500 text-sm mb-3">Select which networks merchants can use to receive payments in this currency. Only networks that are already enabled for this currency will be available.</p>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <div v-for="network in networks" :key="network.id" class="pr-6 pb-2 w-full lg:w-1/2 inline-block" v-if="form.networks.includes(network.id)">
+                                <label class="form-label mr-2 d-inline-block cursor-pointer">{{ network.name }}</label>
+                                <t-checkbox name="merchant_enabled_networks" v-model="form.merchant_enabled_networks" :value="network.id" />
+                            </div>
+                            <div v-if="!form.networks || form.networks.length === 0" class="text-gray-500 text-sm">
+                                No networks enabled for this currency. Please enable networks first in the Networks section above.
+                            </div>
+                        </div>
+                        <div class="text-red-600 mb-3" v-if="errors.merchant_enabled_networks">
+                            {{ errors.merchant_enabled_networks }}
+                        </div>
+                    </div>
+
+                    <div class="flex w-full mb-5">
+                        <small class="text-gray-500">
+                            <strong>Processing Fee:</strong> The percentage fee charged on each merchant invoice payment.<br>
+                            <strong>Confirmations:</strong> Number of blockchain confirmations required before payment is considered complete.<br>
+                            <strong>Min/Max Amount:</strong> Invoice amount limits in USD for this currency.<br>
+                            <strong>Enabled Networks:</strong> Networks where the platform will watch for merchant deposits. Deposits will be processed through the platform's existing blockchain watchers.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Unlimit Buy Settings (On-Ramp)</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div v-if="form.type === 'coin'">
+                        <label class="form-label block mr-2 mb-3">Allowed Fiat Pairs (for buying this crypto)</label>
+                        <div class="bg-gray-50 p-4 rounded">
+                            <div v-if="fiats && fiats.length" class="grid grid-cols-2 gap-2">
+                                <div v-for="fiat in fiats" :key="fiat.id" class="flex items-center">
+                                    <t-checkbox name="allowed_buy_fiats" v-model="form.allowed_buy_fiats" :value="fiat.symbol.toUpperCase()" />
+                                    <span class="ml-2">{{ fiat.symbol.toUpperCase() }} - {{ fiat.name }}</span>
+                                </div>
+                            </div>
+                            <div v-else class="text-gray-500 text-sm">No fiat currencies found. Create fiat currencies first.</div>
+                        </div>
+                        <div class="text-red-600 mb-3" v-if="errors.allowed_buy_fiats">{{ errors.allowed_buy_fiats }}</div>
+                    </div>
+
+                    <div v-if="form.type === 'fiat'" class="mt-4">
+                        <label class="form-label block mr-2 mb-3">Allow this fiat in Buy Crypto</label>
+                        <t-toggle v-model="form.allowed_buy_fiat" />
+                        <div class="text-red-600 mb-3" v-if="errors.allowed_buy_fiat">{{ errors.allowed_buy_fiat }}</div>
+                    </div>
+                </div>
+
+                <!-- Unlimit Sell (Off-Ramp) Settings -->
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Unlimit Sell Settings (Off-Ramp)</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div v-if="form.type === 'coin'">
+                        <label class="form-label block mr-2 mb-3">Allow this crypto in Sell Crypto</label>
+                        <t-toggle v-model="form.allowed_sell_crypto" />
+                        <div class="text-red-600 mb-3" v-if="errors.allowed_sell_crypto">{{ errors.allowed_sell_crypto }}</div>
+
+                        <div class="mt-4" v-if="form.allowed_sell_crypto">
+                            <label class="form-label block mr-2 mb-3">Allowed Fiat Pairs (for selling this crypto)</label>
+                            <div class="bg-gray-50 p-4 rounded">
+                                <div v-if="fiats && fiats.length" class="grid grid-cols-2 gap-2">
+                                    <div v-for="fiat in fiats" :key="'sell-'+fiat.id" class="flex items-center">
+                                        <t-checkbox name="allowed_sell_fiats" v-model="form.allowed_sell_fiats" :value="fiat.symbol.toUpperCase()" />
+                                        <span class="ml-2">{{ fiat.symbol.toUpperCase() }} - {{ fiat.name }}</span>
+                                    </div>
+                                </div>
+                                <div v-else class="text-gray-500 text-sm">No fiat currencies found. Create fiat currencies first.</div>
+                            </div>
+                            <div class="text-red-600 mb-3" v-if="errors.allowed_sell_fiats">{{ errors.allowed_sell_fiats }}</div>
+                        </div>
+                    </div>
+
+                    <div v-if="form.type === 'fiat'" class="mt-4">
+                        <label class="form-label block mr-2 mb-3">Allow this fiat in Sell Crypto (as payout currency)</label>
+                        <t-toggle v-model="form.allowed_sell_fiat" />
+                        <div class="text-red-600 mb-3" v-if="errors.allowed_sell_fiat">{{ errors.allowed_sell_fiat }}</div>
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Currency Logo</div>
+                </div>
+
+                <div id="file-uploader-form">
+                    <strong class="text-sm">We highly recommend to use the following image properties:</strong><br>
+                    <div class="d-block mb-5 mt-5 text-sm">
+                        Width: 40px<br>
+                        Height: 40px<br>
+                        Background: Transparent<br>
+                        Type: Rounded
+                    </div>
+
+                    <VueFileAgent
+                        class="profile-pic-upload-block"
+                        ref="fileUploadForm"
+                        :multiple="false"
+                        :deletable="false"
+                        :meta="false"
+                        :compact="true"
+                        :accept="'image/*'"
+                        :helpText="'Drag an image file here'"
+                        :errorText="{
+                              type: 'Please select an image',
+                            }"
+                        v-model="currencyLogo"
+                        @select="onSelect($event)"
+                        @upload="onUpload($event)"
+                    >
+                        <template v-slot:before-outer>
+                        </template >
+                        <template v-slot:after-outer>
+                            <div title="after-outer">
+                                <div class="mb-4">
+                                    <small>Allowed types: <strong>jpg, png.</strong></small>
+                                    <small>Max filesize: <strong>1MB</strong></small>
+                                </div>
+                                <div class="drop-help-text">
+                                    <p class="text-success">Drop the file!</p>
+                                </div>
+                                <button type="button" class="flex justify-between items-center py-2 border-radius-xl px-4 bg-red-500 text-sm rounded text-gray-100 cursor-pointer hover:bg-red-600 hover:text-gray-100 focus:outline-none" :class="[uploaded ? 'btn-danger' : 'btn-secondary']" v-if="currencyLogo" @click="removePic()">Remove</button>
+                                <div class="clearfix"></div>
+                            </div>
+                        </template >
+                    </VueFileAgent>
+                    <div v-if="errors.file_id" class="form-error text-red-400">{{ errors.file_id }}</div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full mt-10">
+                        <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">Social Links</div>
+                </div>
+                <div class="pr-6 pb-8 w-full">
+                    <text-input v-model="form.social_discord" :error="errors.social_discord" class="pr-6 pb-8 w-full lg:w-1/2" label="Discord" />
+                    <text-input v-model="form.social_twitter" :error="errors.social_twitter" class="pr-6 pb-8 w-full lg:w-1/2" label="X (ex Twitter)" />
+                    <text-input v-model="form.social_website" :error="errors.social_website" class="pr-6 pb-8 w-full lg:w-1/2" label="Website" />
+                </div>
+            </div>
+
+            <div class="px-8 py-4 bg-gray-100 border-t border-gray-200 flex items-center mt-10">
+                <button v-if="isEdit && !currency.deleted_at" class="focus:outline-none text-red-600 hover:underline" tabindex="-1" type="button" @click="destroy">Delete Currency</button>
+                <loading-button :loading="sending" class="btn-indigo ml-auto" type="submit">
+                    <svg v-show="sending" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    {{ actionButtonTitle }}
+                </loading-button>
+            </div>
+        </form>
+    </div>
+</app-layout>

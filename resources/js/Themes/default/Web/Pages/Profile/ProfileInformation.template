@@ -1,0 +1,32 @@
+<div>
+    <div class="profile-information">
+        <!-- form components start -->
+        <div class="form-components">
+
+            <div class="mb-6">
+            <h3 class="text-xl font-semibold">{{ $t('User Information')}}</h3>
+            </div>
+            <div class="form-components__body">
+                <div class="form-components__input-text">
+                    <div class="">
+                        <div class="form-components__block-item block-text">
+                            <p>{{ $t('User ID:') }} <strong>{{ user.referral_code }} <span @click="doCopy(user.referral_code)" class="form-search__result-icon pt-1 ">
+                                    <svg-icon icon="copy" classname="form-search__result-color"></svg-icon>
+                                </span></strong></p>
+                            <p class="mt-4">{{ $t('Email:') }} <strong>{{ user.email ? user.email : $t('Not Set') }}</strong></p>
+                            <p class="mt-4 ">
+                                {{ $t('Referral Link:') }} <strong>{{ route('register', { referral: user.referral_code }) }}</strong>
+                                <span @click="doCopy(route('register', { referral: user.referral_code}))" class="form-search__result-icon pt-1 ">
+                                    <svg-icon icon="copy" classname="form-search__result-color"></svg-icon>
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- form components end -->
+    </div>
+
+</div>

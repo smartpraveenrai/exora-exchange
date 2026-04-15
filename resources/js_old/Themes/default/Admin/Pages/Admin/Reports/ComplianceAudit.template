@@ -1,0 +1,29 @@
+<app-layout>
+    <admin-reports-tab section="compliance"></admin-reports-tab>
+    <h1 class="mt-10 mb-8 font-bold text-3xl">Compliance Audit</h1>
+
+    <div class="bg-white rounded shadow overflow-x-auto overflow-y-hidden">
+        <div class="p-8">
+            <h3 class="text-lg font-semibold mb-2">User KYC & Verification Export</h3>
+            <p class="text-sm text-gray-500 mb-4">Download a CSV of users with key compliance attributes (email verified, KYC status, bank verification, roles, etc.). Optionally filter by registration date range.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-sm mb-1">Start Date</label>
+                    <input v-model="form.period[0]" type="date" class="input" />
+                </div>
+                <div>
+                    <label class="block text-sm mb-1">End Date</label>
+                    <input v-model="form.period[1]" type="date" class="input" />
+                </div>
+                <div>
+                    <nav-button :processing="false" @click.native="exportUsers">Export Users CSV</nav-button>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-xs text-gray-500 p-8">
+            Note: Exports are point-in-time snapshots for audit purposes. Ensure to store them securely and share only with authorized regulators or auditors.
+        </div>
+    </div>
+</app-layout>

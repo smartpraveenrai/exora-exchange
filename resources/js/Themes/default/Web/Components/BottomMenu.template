@@ -1,0 +1,54 @@
+<div class="mobbar">
+    <div class="mobbar__row">
+        <Link as="div" class="mobbar__link" :href="route('home')" :class="{'active': $page.url === '/'}">
+            <span class="mobbar__icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 10L12 3L21 10V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V10Z" stroke="white" stroke-width="1.5"/>
+                    <path d="M9 21V13H15V21" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <h4>{{ $t('Home') }}</h4>
+        </Link>
+        <Link as="div" class="mobbar__link" :href="route('markets')" :class="{'active': isUrl('market')}">
+            <span class="mobbar__icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17 2.75H7C4.65279 2.75 2.75 4.65279 2.75 7V17C2.75 19.3472 4.65279 21.25 7 21.25H17C19.3472 21.25 21.25 19.3472 21.25 17V7C21.25 4.65279 19.3472 2.75 17 2.75Z" stroke="white" stroke-width="1.5"/>
+                    <path d="M8.25 11.75V16.25" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12.25 7.75V16.25" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M16.25 10.75V16.25" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <h4>{{ $t('Markets') }}</h4>
+        </Link>
+        <div class="mobbar__link" @click="navigateToTrade" :class="{'active': isUrl('market') && !isUrl('futures-market')}">
+            <span class="mobbar__icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M22 8.5C22 12.09 19.09 15 15.5 15C15.33 15 15.15 14.99 14.98 14.98C14.73 11.81 12.19 9.26999 9.01999 9.01999C9.00999 8.84999 9 8.67 9 8.5C9 4.91 11.91 2 15.5 2C19.09 2 22 4.91 22 8.5Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 15.5C15 19.09 12.09 22 8.5 22C4.91 22 2 19.09 2 15.5C2 11.91 4.91 9 8.5 9C8.67 9 8.84999 9.00999 9.01999 9.01999C12.19 9.26999 14.73 11.81 14.98 14.98C14.99 15.15 15 15.33 15 15.5Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5.59 2H3C2.45 2 2 2.45 2 3V5.59C2 6.48 3.07999 6.92999 3.70999 6.29999L6.29999 3.70999C6.91999 3.07999 6.48 2 5.59 2Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.41 22H21C21.55 22 22 21.55 22 21V18.41C22 17.52 20.92 17.07 20.29 17.7L17.7 20.29C17.08 20.92 17.52 22 18.41 22Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+            </span>
+            <h4>{{ $t('Trade') }}</h4>
+        </div>
+        <div class="mobbar__link" @click="navigateToFutures" :class="{'active': isUrl('futures-market')}">
+            <span class="mobbar__icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3V21H21" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M7 16L12 11L16 15L21 10" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M21 10H16V15" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <h4>{{ $t('Futures') }}</h4>
+        </div>
+        <Link as="div" class="mobbar__link" :href="route('wallets.new')" :class="{'active': isUrl('wallets')}">
+            <span class="mobbar__icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 5.5H13C14.928 5.5 16.2231 5.50319 17.1892 5.63307C18.1121 5.75715 18.5071 5.9716 18.7678 6.23223C19.0284 6.49287 19.2428 6.88786 19.3669 7.81078C19.4457 8.39683 19.4779 9.10395 19.491 10H20.9913C20.9554 7.52043 20.7715 6.11466 19.8284 5.17157C18.6569 4 16.7712 4 13 4H10C6.22876 4 4.34315 4 3.17157 5.17157C2 6.34315 2 8.22876 2 12C2 15.7712 2 17.6569 3.17157 18.8284C4.34315 20 6.22876 20 10 20H13C16.7712 20 18.6569 20 19.8284 18.8284C20.7715 17.8853 20.9554 16.4796 20.9913 14H19.491C19.4779 14.896 19.4457 15.6032 19.3669 16.1892C19.2428 17.1121 19.0284 17.5071 18.7678 17.7678C18.5071 18.0284 18.1121 18.2428 17.1892 18.3669C16.2231 18.4968 14.928 18.5 13 18.5H10C8.07198 18.5 6.77686 18.4968 5.81078 18.3669C4.88786 18.2428 4.49287 18.0284 4.23223 17.7678C3.9716 17.5071 3.75715 17.1121 3.63307 16.1892C3.50319 15.2231 3.5 13.928 3.5 12C3.5 10.072 3.50319 8.77686 3.63307 7.81078C3.75715 6.88786 3.9716 6.49287 4.23223 6.23223C4.49287 5.9716 4.88786 5.75715 5.81078 5.63307C6.77686 5.50319 8.07198 5.5 10 5.5Z" fill="white" fill-opacity="0.8"/>
+                    <path d="M6.75 9.25H12.25" stroke="white" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <h4>{{ $t('Assets') }}</h4>
+        </Link>
+    </div>
+</div>

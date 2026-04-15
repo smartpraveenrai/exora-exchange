@@ -1,0 +1,141 @@
+<script>
+import Template from '{Template}/Web/Pages/Wallet/Wallets.template'
+import AppLayout from '@/Layouts/AppLayout'
+import JetCheckbox from '@/Jetstream/Checkbox'
+import TableFilter from "@/Mixins/Filter/TableFilter";
+import IconFilter from "@/Components/Table/IconFilter";
+
+export default Template({
+    components: {
+        AppLayout,
+        JetCheckbox,
+        TableFilter,
+        IconFilter
+    },
+    data() {
+        return {
+            fetchBalanceInterval : null,
+            totalBalance: null,
+            activeType: 'coin',
+        }
+    },
+    mixins: [TableFilter],
+    beforeDestroy () {
+        if (typeof window !== 'undefined') {
+            window.removeEventListener('resize', this.onResize, { passive: true })
+        }
+
+        clearInterval(this.fetchBalanceInterval)
+    },
+    mounted() {
+
+        this.setFilter('balance_in_wallet_usd', 'desc', true);
+
+        if(_.isEmpty(this.wallets)) {
+            this.$store.dispatch('fetchWallets', this.route('wallets.index'));
+        }
+        this.onResize();
+        window.addEventListener('resize', this.onResize, { passive: true })
+
+        this.fetchTotalBalance();
+
+        this.fetchBalanceInterval = setInterval(() => {
+            this.fetchTotalBalance();
+        }, 10000);
+    },
+    computed: {
+        wallets: function () {
+            const direction = this.filter.filterDirection == 'desc' ? 'desc' : 'asc';
+            
+            let wallets = _.orderBy(this.$store.getters.getWallets, [
+                // Primary sort: by the selected filter field
+                (wallet) => {
+                    if(this.filter.filterBy == 'symbol' || this.filter.filterBy == 'type') {
+                        return wallet[this.filter.filterBy];
+                    } else {
+                        return parseFloat(wallet[this.filter.filterBy]) || 0;
+                    }
+                },
+                // Secondary sort: by crypto balance when USD is zero
+                (wallet) => {
+                    const usdValue = parseFloat(wallet.balance_in_wallet_usd) || 0;
+                    // If USD value is 0, use crypto balance for secondary sort
+                    if (usdValue === 0) {
+                        return parseFloat(wallet.balance_in_wallet) || 0;
+                    }
+                    return 0; // Already sorted by USD, no secondary needed
+                }
+            ], [direction, direction]);
+
+            return _.filter(wallets, (wallet) => {
+                let sortedBy = true;
+
+                // Filter by balance (USD or crypto)
+                if(this.filter.sortBy == "balance") {
+                    const usdBalance = parseFloat(wallet.balance_in_wallet_usd) || 0;
+                    const cryptoBalance = parseFloat(wallet.balance_in_wallet) || 0;
+                    sortedBy = usdBalance > 0 || cryptoBalance > 0;
+                }
+
+                const matchesSearch = (wallet.symbol.toLowerCase().includes(this.filter.search.toLowerCase()) ||
+                    wallet.currency.toLowerCase().includes(this.filter.search.toLowerCase()));
+
+                const matchesType = this.activeType === 'coin' ? wallet.type === 'coin' : wallet.type === 'fiat';
+
+                return matchesSearch && sortedBy && matchesType;
+            });
+
+
+        },
+        pricesInUsd: function () {
+            return this.$store.getters.getWallet(this.currency.symbol);
+        },
+    },
+    methods: {
+        onResize () {
+
+            if(window.innerWidth < 986) {
+                this.$inertia.visit(this.route('wallets.lite'));
+            } else {
+                //this.$inertia.visit(this.route('market', window.globalMarket.name));
+            }
+        },
+        fetchTotalBalance() {
+            axios.get(this.route('currencies.api.rates-balance'), {
+                params: {
+                    wallet: 'account'
+                }
+            }).then((response) => {
+                this.totalBalance = response.data;
+            })
+        },
+        firstSymbolByType(type) {
+            const list = _.filter(this.$store.getters.getWallets, (w) => w.type === type);
+            return list && list.length ? list[0].symbol : null;
+        },
+        goDeposit() {
+            const type = this.activeType === 'fiat' ? 'fiat' : 'coin';
+            const symbol = this.firstSymbolByType(type);
+            if (!symbol) { return; }
+            if (type === 'fiat') {
+                this.$inertia.visit(this.route('wallets.deposit.fiat', { symbol }));
+            } else {
+                this.$inertia.visit(this.route('wallets.deposit.crypto', { symbol }));
+            }
+        },
+        goWithdraw() {
+            const type = this.activeType === 'fiat' ? 'fiat' : 'coin';
+            const symbol = this.firstSymbolByType(type);
+            if (!symbol) { return; }
+            if (type === 'fiat') {
+                this.$inertia.visit(this.route('wallets.withdraw.fiat', { symbol }));
+            } else {
+                this.$inertia.visit(this.route('wallets.withdraw.crypto', { symbol }));
+            }
+        },
+        goTransfer() {
+            this.$inertia.visit(this.route('wallets.transfer'));
+        }
+    }
+})
+</script>

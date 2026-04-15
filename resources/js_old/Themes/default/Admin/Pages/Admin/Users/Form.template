@@ -1,0 +1,287 @@
+<app-layout>
+    <h1 class="mb-8 font-bold text-3xl">
+        <Link class="text-indigo-400 hover:text-indigo-600" :href="route('admin.users')">Users</Link>
+        -
+        <template v-if="!form.email">
+            {{ form.wallet_id }}
+        </template>
+        <template v-else>
+            {{ $page.props.mode == "readonly" ? 'Hidden in Demo' : form.email }}
+        </template>
+
+    </h1>
+
+    <div class="tabs">
+        <div class="tabs-left">
+            <div class="tabs-nav">
+                <Link
+                    :href="route('admin.users.edit', model.id)"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item tabs-nav__active"
+                    as="div"
+                >
+                    General
+                </Link>
+                <Link
+                    :href="route('admin.reports.wallets')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    :class="{'tabs-nav__active': section == 'general'}"
+                    as="div"
+                >
+                    Wallets
+                </Link>
+                <Link
+                    :href="route('admin.kyc.documents')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    KYC Documents
+                </Link>
+                <Link
+                    :href="route('admin.reports.deposits')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Coin Deposits
+                </Link>
+                <Link
+                    :href="route('admin.reports.deposits.fiat')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Fiat Deposits
+                </Link>
+                <Link
+                    :href="route('admin.reports.withdrawals')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Coin Withdrawals
+                </Link>
+                <Link
+                    :href="route('admin.reports.withdrawals.fiat')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Fiat Withdrawals
+                </Link>
+                <Link
+                    :href="route('admin.reports.trades')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Trades
+                </Link>
+                <Link
+                    :href="route('admin.reports.referral-transactions')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Referral Earnings
+                </Link>
+                <Link
+                    :href="route('admin.reports.options')"
+                    :data="{ referrer: model.id }"
+                    class="tabs-nav__item"
+                    as="div"
+                >
+                    Options
+                </Link>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded shadow lg:w-1/2 mb-5">
+        <form @submit.prevent="submit">
+            <div class="p-8 -mr-6 -mb-8 flex flex-wrap">
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">General Information</div>
+                </div>
+
+                <div v-if="isEdit" class="pr-6 pb-8 w-full">
+
+                    <div class="mb-2">
+                        Name:
+                        <strong>
+                            <template v-if="!form.email">
+                                {{ form.wallet_id }}
+                            </template>
+                            <template v-else>
+                                {{ $page.props.mode == "readonly" ? 'Hidden in Demo' : form.name }}
+                            </template>
+                        </strong>
+                    </div>
+                    <div class="mb-2">
+                        Email:
+                        <strong>
+                            {{ $page.props.mode == "readonly" ? 'Hidden in Demo' : form.email }}
+                        </strong>
+                    </div>
+                    <div class="mb-2">
+                        Registration Date:
+                        <strong>
+                            {{ form.created_at }}
+                        </strong>
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">User Deactivated</label>
+                    <t-toggle v-model="form.deactivated" />
+                    <div class="text-red-600 mb-3" v-if="errors.deactivated">
+                        {{ errors.deactivated }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">KYC Verified</label>
+                    <t-toggle v-model="form.kyc_verified" />
+                    <div class="text-red-600 mb-3" v-if="errors.kyc_verified">
+                        {{ errors.kyc_verified }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Email Verified</label>
+                    <t-toggle v-model="form.email_verified" />
+                    <div class="text-red-600 mb-3" v-if="errors.email_verified">
+                        {{ errors.email_verified }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Block In P2P</label>
+                    <t-toggle v-model="form.p2p_trade_ban" />
+                    <div class="text-red-600 mb-3" v-if="errors.p2p_trade_ban">
+                        {{ errors.p2p_trade_ban }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Exclude From Transfer Fee (Trading -> Exchange)</label>
+                    <t-toggle v-model="form.excluded_from_transfer_fee" />
+                    <div class="text-red-600 mb-3" v-if="errors.excluded_from_transfer_fee">
+                        {{ errors.excluded_from_transfer_fee }}
+                    </div>
+                </div>
+
+                <!-- Two-Factor Authentication Section -->
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-4 pb-4 font-medium mt-4">Security</div>
+                </div>
+                <div class="pr-6 pb-8 w-full">
+                    <label class="form-label block mr-2 mb-3">Two-Factor Authentication (2FA)</label>
+                    <div class="flex items-center">
+                        <span v-if="twoFactorEnabled" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 mr-4">
+                            <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Enabled
+                        </span>
+                        <span v-else class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-600 mr-4">
+                            <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                            </svg>
+                            Not Enabled
+                        </span>
+                        <button
+                            v-if="twoFactorEnabled"
+                            type="button"
+                            @click="disable2fa"
+                            :disabled="disabling2fa"
+                            class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50"
+                        >
+                            <svg v-if="disabling2fa" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <svg v-else class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+                            </svg>
+                            {{ disabling2fa ? 'Disabling...' : 'Disable 2FA' }}
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">
+                        <template v-if="twoFactorEnabled">
+                            This user has two-factor authentication enabled. Disabling it will require them to set it up again.
+                        </template>
+                        <template v-else>
+                            This user has not enabled two-factor authentication.
+                        </template>
+                    </p>
+                </div>
+            </div>
+            <div class="px-8 py-4 bg-gray-100 border-t border-gray-200 flex items-center">
+                <button v-if="!form.deleted" class="focus:outline-none text-red-600 hover:underline" tabindex="-1" type="button" @click="destroy">Delete User</button>
+                <loading-button :loading="sending" class="btn-indigo ml-auto" type="submit">{{ actionButtonTitle }}</loading-button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded shadow lg:w-1/2 mt-10">
+        <form @submit.prevent="submitRoles">
+            <div class="p-8 -mr-6 -mb-8 flex flex-wrap">
+                <div class="pr-6 pb-8 w-full">
+                    <div class="font-weight-bold text-xl border-b mb-2 pb-4 font-medium">User Roles</div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">User Editor</label>
+                    <t-toggle v-model="userRoles.user_editor" />
+                    <div class="text-red-600 mb-3" v-if="errors.user_editor">
+                        {{ errors.user_editor }}
+                    </div>
+                </div>
+
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Content Editor</label>
+                    <t-toggle v-model="userRoles.content_editor" />
+                    <div class="text-red-600 mb-3" v-if="errors.content_editor">
+                        {{ errors.content_editor }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Assets Editor</label>
+                    <t-toggle v-model="userRoles.assets_editor" />
+                    <div class="text-red-600 mb-3" v-if="errors.assets_editor">
+                        {{ errors.assets_editor }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Finance Manager</label>
+                    <t-toggle v-model="userRoles.finance_manager" />
+                    <div class="text-red-600 mb-3" v-if="errors.finance_manager">
+                        {{ errors.finance_manager }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">P2P Customer Support</label>
+                    <t-toggle v-model="userRoles.p2p_appeal_judge" />
+                    <div class="text-red-600 mb-3" v-if="errors.p2p_appeal_judge">
+                        {{ errors.p2p_appeal_judge }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Admin</label>
+                    <t-toggle v-model="userRoles.admin" />
+                    <div class="text-red-600 mb-3" v-if="errors.admin">
+                        {{ errors.admin }}
+                    </div>
+                </div>
+                <div class="pr-6 pb-8 w-full lg:w-1/2">
+                    <label class="form-label block mr-2 mb-3">Super Admin</label>
+                    <t-toggle v-model="userRoles.superadmin" />
+                    <div class="text-red-600 mb-3" v-if="errors.superadmin">
+                        {{ errors.superadmin }}
+                    </div>
+                </div>
+
+            </div>
+            <div class="px-8 py-4 bg-gray-100 border-t border-gray-200 flex items-center">
+                <loading-button :loading="sendingRoles" class="btn-indigo ml-auto" type="submit">Update Roles</loading-button>
+            </div>
+        </form>
+    </div>
+</app-layout>

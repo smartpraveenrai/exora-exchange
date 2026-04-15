@@ -1,0 +1,92 @@
+<app-layout>
+    <admin-reports-tab :referrer="filters.referrer" section="transfer_commissions"></admin-reports-tab>
+    <h1 class="mt-10 mb-8 font-bold text-3xl">
+        Transfer Commissions
+    </h1>
+    <div class="mb-6 flex flex-wrap items-center justify-between">
+        <div class="flex items-center flex-1 mr-4">
+            <search-filter :filter="false" v-model="form.search" class="w-full max-w-md mr-4 focus:outline-none" @reset="reset"></search-filter>
+            <div class="period-block hidden md:block min-w-md">
+                <t-datepicker
+                    :monthsPerView="2"
+                    v-model="form.period"
+                    :range="true"
+                    :timepicker="false"
+                    dateFormat="Y-m-d"
+                    userFormat="Y-m-d"
+                    :weekStart="1"
+                />
+            </div>
+        </div>
+        <button @click="exportCsv" class="btn-blue inline-flex items-center px-4 py-2 rounded bg-indigo-600 text-white hover:bg-indigo-700 focus:outline-none mt-4 md:mt-0">
+            {{ $t ? $t('Export') : 'Export' }}
+        </button>
+    </div>
+
+    <div class="bg-white rounded shadow overflow-x-auto">
+        <table class="w-full whitespace-no-wrap">
+            <tr class="text-left font-bold">
+                <th class="px-3 pt-6 pb-4">ID</th>
+                <th class="px-3 pt-6 pb-4">User</th>
+                <th class="px-3 pt-6 pb-4">Currency</th>
+                <th class="px-3 pt-6 pb-4">Direction</th>
+                <th class="px-3 pt-6 pb-4">Transfer Amount</th>
+                <th class="px-3 pt-6 pb-4">Percent (%)</th>
+                <th class="px-3 pt-6 pb-4">Commission Amount</th>
+                <th class="px-3 pt-6 pb-4">Credited Amount</th>
+                <th class="px-3 pt-6 pb-4">Date</th>
+            </tr>
+            <tr v-for="c in commissions.data" :key="c.id" class="hover:bg-gray-100 focus-within:bg-gray-100">
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.id }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.user.email }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.currency.symbol }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.direction }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.amount }} {{ c.currency.symbol }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.percent }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.commission_amount }} {{ c.currency.symbol }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.credited_amount }} {{ c.currency.symbol }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-3 py-2 flex items-center">
+                        {{ c.created_at }}
+                    </span>
+                </td>
+            </tr>
+            <tr v-if="commissions.data.length === 0">
+                <td class="border-t px-3 py-2" colspan="100">No commissions found.</td>
+            </tr>
+        </table>
+    </div>
+    <pagination :links="commissions.links" />
+</app-layout>

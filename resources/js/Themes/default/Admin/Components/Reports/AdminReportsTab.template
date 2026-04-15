@@ -1,0 +1,81 @@
+<div>
+    <div class="tabs tabs-root">
+        <div class="tabs-left">
+            <div class="tabs-nav">
+                <div v-if="!referrer" @click="setReport('admin.reports.wallets.system')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'system_wallets'}">
+                    <h4>Wallets</h4>
+                </div>
+                <div v-if="!referrer" @click="setReport('admin.reports.finances')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'finances'}">
+                    <h4>Finances</h4>
+                </div>
+                <div @click="setReport('admin.reports.deposits')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'deposits'}">
+                    <h4>Deposits/Withdrawals</h4>
+                </div>
+                <div @click="setReport('admin.reports.trades')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'trades'}">
+                    <h4>Trades</h4>
+                </div>
+                <div @click="setReport('admin.reports.launchpad-transactions')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'launchpads'}">
+                    <h4>Launchpads</h4>
+                </div>
+                <div @click="setReport('admin.reports.staking-transactions')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'staking'}">
+                    <h4>Staking</h4>
+                </div>
+                <div @click="setReport('admin.reports.referral-transactions')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'referrals'}">
+                    <h4>Referrals</h4>
+                </div>
+                <div v-if="!referrer" @click="setReport('admin.reports.compliance')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'compliance'}">
+                    <h4>Compliance Audit</h4>
+                </div>
+                <div @click="setReport('admin.reports.bonuses')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'bonuses'}">
+                    <h4>Deposit Bonuses</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs tabs-children" v-if="route().current('admin.reports.deposits') ||
+        route().current('admin.reports.withdrawals') ||
+        route().current('admin.reports.deposits.fiat') ||
+        route().current('admin.reports.withdrawals.fiat')
+    ">
+        <div class="tabs-left">
+            <div class="tabs-nav">
+                <div @click="setReport('admin.reports.deposits')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'deposits'}">
+                    <h4>Deposits</h4>
+                </div>
+                <div @click="setReport('admin.reports.withdrawals')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'withdrawals'}">
+                    <h4>Withdrawals</h4>
+                </div>
+                <div @click="setReport('admin.reports.deposits.fiat')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'fiat_deposits'}">
+                    <h4>Fiat Deposits</h4>
+                </div>
+                <div @click="setReport('admin.reports.withdrawals.fiat')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'fiat_withdrawals'}">
+                    <h4>Fiat Withdrawals</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs tabs-children" v-if="route().current('admin.reports.wallets.system') ||
+        route().current('admin.reports.wallets') ||
+        route().current('admin.reports.transfer-commissions') ||
+        route().current('admin.reports.wallet-adjustments')
+    ">
+        <div class="tabs-left">
+            <div class="tabs-nav">
+                <div @click="setReport('admin.reports.wallets.system')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'system_wallets'}">
+                    <h4>System Wallets</h4>
+                </div>
+                <div @click="setReport('admin.reports.wallets')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'wallets'}">
+                      <h4>User Wallets</h4>
+                </div>
+                <div @click="setReport('admin.reports.transfer-commissions')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'transfer_commissions'}">
+                    <h4>Wallet Transfer Commissions</h4>
+                </div>
+                <div @click="setReport('admin.reports.wallet-adjustments')" class="tabs-nav__item" :class="{'tabs-nav__active': section == 'wallet_adjustments'}">
+                    <h4>Wallet Adjustments</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

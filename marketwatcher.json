@@ -1,0 +1,5 @@
+{
+    "name": "marketwatcher",
+    "script": "php8.3 artisan market-watcher:stats",
+    "args": ""
+}

@@ -1,0 +1,158 @@
+<!-- WIDGET MARKET STATS START -->
+<div class="widget widget-market-stats widget-stats">
+    <div class="widget-container widget-stats__inner">
+
+        <div class="widget-stats__row widget-stats__block-1">
+            <div class="widget-stats__title">
+                <div class="widget-stats__title__market-name relative">
+                    <span @click.prevent="toggleMarketWidget" class="market-label">{{ market.name }}</span>
+
+                    <div v-click-outside="onClickOutside" v-if="marketWidgetVisible" class="absolute top-7 mob-market-stats">
+                        <markets-widget :futures="futures" :quotes="quotes"></markets-widget>
+                    </div>
+                </div>
+                <div class="widget-stats__title__currency-name">
+                    <span class="widget-stats__title__currency-icon">
+                        <img :src="market.base_currency_logo">
+                    </span>
+                    {{ market.base_currency_name }}
+                </div>
+            </div>
+            <div class="widget-stats__price">
+                <div class="widget-stats__price-title">{{ $t('Last Price') }}</div>
+                <div :ref="market.name" class="widget-stats__price-number relative">
+                    {{ decimal_format(market_stats.last, market.quote_precision, market.quote_currency_type) }}
+
+                    <svg class="svg-absolute" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 17L12 8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 11L12 7L8 11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div v-if="market.base_currency_discord || market.base_currency_twitter || market.base_currency_website" class="widget-stats__row widget-stats__block-2 widget-stats__block-3 widget-stats__block-10 hidden-in-desktop">
+            <div class="widget-stats__list">
+                <div v-if="market.base_currency_discord" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_discord">
+                        <span class="social-icon" name="discord">
+                            <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g>
+                                    <path d="M76.373 452.181H380.565L366.037 405.141L400.789 434.965L432.64 463.509L490.666 512V52.8C489.216 24.256 464.64 0 434.176 0L76.4797 0.064C46.037 0.064 21.333 24.3627 21.333 52.9067V399.36C21.333 429.461 45.9943 452.181 76.373 452.181V452.181ZM301.397 121.237L300.693 121.493L300.949 121.237H301.397ZM138.602 148.309C177.706 119.851 213.952 121.216 213.952 121.216L216.874 124.096C169.024 135.509 147.328 156.885 147.328 156.885C147.328 156.885 153.13 154.048 163.264 149.717C227.712 124.373 298.09 126.208 363.242 158.293C363.242 158.293 341.504 138.304 296.597 125.504L300.565 121.6C306.773 121.621 339.626 122.773 374.784 148.48C374.784 148.48 414.122 215.68 414.122 298.24C412.821 296.661 389.717 333.781 330.261 335.061C330.261 335.061 320.192 323.669 313.024 313.728C347.797 303.744 360.81 283.776 360.81 283.776C349.397 290.965 338.986 295.232 330.538 299.499C317.546 305.216 304.533 308.032 291.541 310.912C230.016 320.896 195.477 304.192 162.837 290.944L151.68 285.269C151.68 285.269 164.672 305.237 198.058 315.221C189.29 325.227 180.608 336.597 180.608 336.597C121.173 335.189 99.4983 298.069 99.4983 298.069C99.4983 215.381 138.602 148.309 138.602 148.309V148.309Z" class="social-icon__color"/>
+                                    <path d="M305.238 272.448C320.406 272.448 332.758 259.648 332.758 243.861C332.758 228.181 320.47 215.381 305.238 215.381V215.445C290.134 215.445 277.76 228.203 277.718 243.989C277.718 259.648 290.07 272.448 305.238 272.448Z" class="social-icon__color"/>
+                                    <path d="M206.72 272.448C221.888 272.448 234.24 259.648 234.24 243.861C234.24 228.181 221.974 215.381 206.806 215.381L206.72 215.445C191.552 215.445 179.2 228.203 179.2 243.989C179.2 259.648 191.552 272.448 206.72 272.448V272.448Z" class="social-icon__color"/>
+                                </g>
+                                <defs>
+                                    <clipPath id="clip0">
+                                        <rect width="512" height="512" class="social-icon__color"/>
+                                    </clipPath>
+                                </defs>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+                <div v-if="market.base_currency_twitter" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_twitter">
+                        <span class="social-icon social-icon2" name="twitter">
+                            <svg version="1.1" baseProfile="basic" id="Layer_1"
+                            	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 50 50"
+                            	 xml:space="preserve">
+                            <g>
+                            	<path class="social-icon__color" d="M39,4H11c-3.866,0-7,3.134-7,7v28c0,3.866,3.134,7,7,7h28c3.866,0,7-3.134,7-7V11C46,7.134,42.866,4,39,4z M29.978,37
+                            		l-6.54-9.292L15.5,37H13l9.308-10.897L13.086,13h7.937l5.637,8.009L33.5,13H36l-8.211,9.613L37.914,37H29.978z"/>
+                            	<polygon points="16.914,15 31.022,35 34.086,35 19.978,15 	"/>
+                            </g>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+                <div v-if="market.base_currency_website" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_website">
+                        <span class="social-icon social-icon3" name="twitter">
+
+                           <svg xmlns="http://www.w3.org/2000/svg" id="mdi-link-box-variant" viewBox="0 0 24 24"><path class="social-icon__color" d="M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.94,14.81L11.73,17C11.08,17.67 10.22,18 9.36,18C8.5,18 7.64,17.67 7,17C5.67,15.71 5.67,13.58 7,12.26L8.35,10.9L8.34,11.5C8.33,12 8.41,12.5 8.57,12.94L8.62,13.09L8.22,13.5C7.91,13.8 7.74,14.21 7.74,14.64C7.74,15.07 7.91,15.47 8.22,15.78C8.83,16.4 9.89,16.4 10.5,15.78L12.7,13.59C13,13.28 13.18,12.87 13.18,12.44C13.18,12 13,11.61 12.7,11.3C12.53,11.14 12.44,10.92 12.44,10.68C12.44,10.45 12.53,10.23 12.7,10.06C13.03,9.73 13.61,9.74 13.94,10.06C14.57,10.7 14.92,11.54 14.92,12.44C14.92,13.34 14.57,14.18 13.94,14.81M17,11.74L15.66,13.1V12.5C15.67,12 15.59,11.5 15.43,11.06L15.38,10.92L15.78,10.5C16.09,10.2 16.26,9.79 16.26,9.36C16.26,8.93 16.09,8.53 15.78,8.22C15.17,7.6 14.1,7.61 13.5,8.22L11.3,10.42C11,10.72 10.82,11.13 10.82,11.56C10.82,12 11,12.39 11.3,12.7C11.47,12.86 11.56,13.08 11.56,13.32C11.56,13.56 11.47,13.78 11.3,13.94C11.13,14.11 10.91,14.19 10.68,14.19C10.46,14.19 10.23,14.11 10.06,13.94C8.75,12.63 8.75,10.5 10.06,9.19L12.27,7C13.58,5.67 15.71,5.68 17,7C17.65,7.62 18,8.46 18,9.36C18,10.26 17.65,11.1 17,11.74Z" /></svg>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="widget-stats__row widget-stats__block-2">
+            <div class="widget-stats__list">
+                <div class="widget-stats__list-item">
+                    <div class="widget-stats__list__lable-title">{{ $t('24h Change') }}</div>
+                    <div :class="{'color-buy' : market_stats.change > 0, 'color-sell' : market_stats.change < 0}" class="widget-stats__list__lable-number">{{ market_stats.change }}%</div>
+                </div>
+                <div class="widget-stats__list-item">
+                    <div class="widget-stats__list__lable-title">{{ $t('24h High') }}</div>
+                    <div class="widget-stats__list__lable-number">{{ decimal_format(market_stats.high, market.quote_precision, market.quote_currency_type) }}</div>
+                </div>
+                <div class="widget-stats__list-item">
+                    <div class="widget-stats__list__lable-title">{{ $t('24h Low') }}</div>
+                    <div class="widget-stats__list__lable-number">{{ decimal_format(market_stats.low, market.quote_precision, market.quote_currency_type) }}</div>
+                </div>
+                <div class="widget-stats__list-item">
+                    <div class="widget-stats__list__lable-title">{{ $t('24h Volume') }}</div>
+                    <div class="widget-stats__list__lable-number">{{ market_stats.volume }}</div>
+                </div>
+                <!-- Funding Rate (Futures only) -->
+                <div v-if="futures && fundingRate" class="widget-stats__list-item widget-stats__funding-rate">
+                    <div class="widget-stats__list__lable-title">{{ $t('Funding Rate') }}</div>
+                    <div class="widget-stats__list__lable-number" :class="{'color-buy': fundingRatePercent > 0, 'color-sell': fundingRatePercent < 0}">
+                        {{ fundingRateDisplay }}
+                    </div>
+                    <div class="widget-stats__funding-countdown">{{ timeRemaining }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="market.base_currency_discord || market.base_currency_twitter || market.base_currency_website" class="widget-stats__row widget-stats__block-2 widget-stats__block-3">
+            <div class="widget-stats__list">
+                <div v-if="market.base_currency_discord" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_discord">
+                        <span class="social-icon" name="discord">
+                            <svg viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g>
+                                    <path d="M76.373 452.181H380.565L366.037 405.141L400.789 434.965L432.64 463.509L490.666 512V52.8C489.216 24.256 464.64 0 434.176 0L76.4797 0.064C46.037 0.064 21.333 24.3627 21.333 52.9067V399.36C21.333 429.461 45.9943 452.181 76.373 452.181V452.181ZM301.397 121.237L300.693 121.493L300.949 121.237H301.397ZM138.602 148.309C177.706 119.851 213.952 121.216 213.952 121.216L216.874 124.096C169.024 135.509 147.328 156.885 147.328 156.885C147.328 156.885 153.13 154.048 163.264 149.717C227.712 124.373 298.09 126.208 363.242 158.293C363.242 158.293 341.504 138.304 296.597 125.504L300.565 121.6C306.773 121.621 339.626 122.773 374.784 148.48C374.784 148.48 414.122 215.68 414.122 298.24C412.821 296.661 389.717 333.781 330.261 335.061C330.261 335.061 320.192 323.669 313.024 313.728C347.797 303.744 360.81 283.776 360.81 283.776C349.397 290.965 338.986 295.232 330.538 299.499C317.546 305.216 304.533 308.032 291.541 310.912C230.016 320.896 195.477 304.192 162.837 290.944L151.68 285.269C151.68 285.269 164.672 305.237 198.058 315.221C189.29 325.227 180.608 336.597 180.608 336.597C121.173 335.189 99.4983 298.069 99.4983 298.069C99.4983 215.381 138.602 148.309 138.602 148.309V148.309Z" class="social-icon__color"/>
+                                    <path d="M305.238 272.448C320.406 272.448 332.758 259.648 332.758 243.861C332.758 228.181 320.47 215.381 305.238 215.381V215.445C290.134 215.445 277.76 228.203 277.718 243.989C277.718 259.648 290.07 272.448 305.238 272.448Z" class="social-icon__color"/>
+                                    <path d="M206.72 272.448C221.888 272.448 234.24 259.648 234.24 243.861C234.24 228.181 221.974 215.381 206.806 215.381L206.72 215.445C191.552 215.445 179.2 228.203 179.2 243.989C179.2 259.648 191.552 272.448 206.72 272.448V272.448Z" class="social-icon__color"/>
+                                </g>
+                                <defs>
+                                    <clipPath id="clip0">
+                                        <rect width="512" height="512" class="social-icon__color"/>
+                                    </clipPath>
+                                </defs>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+                <div v-if="market.base_currency_twitter" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_twitter">
+                        <span class="social-icon social-icon2" name="twitter">
+                            <svg version="1.1" baseProfile="basic" id="Layer_1"
+                            	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 50 50"
+                            	 xml:space="preserve">
+                            <g>
+                            	<path class="social-icon__color" d="M39,4H11c-3.866,0-7,3.134-7,7v28c0,3.866,3.134,7,7,7h28c3.866,0,7-3.134,7-7V11C46,7.134,42.866,4,39,4z M29.978,37
+                            		l-6.54-9.292L15.5,37H13l9.308-10.897L13.086,13h7.937l5.637,8.009L33.5,13H36l-8.211,9.613L37.914,37H29.978z"/>
+                            	<polygon points="16.914,15 31.022,35 34.086,35 19.978,15 	"/>
+                            </g>
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+                <div v-if="market.base_currency_website" class="widget-stats__list-item">
+                    <a target="_blank" :href="market.base_currency_website">
+                        <span class="social-icon social-icon3" name="twitter">
+
+                           <svg xmlns="http://www.w3.org/2000/svg" id="mdi-link-box-variant" viewBox="0 0 24 24"><path class="social-icon__color" d="M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.94,14.81L11.73,17C11.08,17.67 10.22,18 9.36,18C8.5,18 7.64,17.67 7,17C5.67,15.71 5.67,13.58 7,12.26L8.35,10.9L8.34,11.5C8.33,12 8.41,12.5 8.57,12.94L8.62,13.09L8.22,13.5C7.91,13.8 7.74,14.21 7.74,14.64C7.74,15.07 7.91,15.47 8.22,15.78C8.83,16.4 9.89,16.4 10.5,15.78L12.7,13.59C13,13.28 13.18,12.87 13.18,12.44C13.18,12 13,11.61 12.7,11.3C12.53,11.14 12.44,10.92 12.44,10.68C12.44,10.45 12.53,10.23 12.7,10.06C13.03,9.73 13.61,9.74 13.94,10.06C14.57,10.7 14.92,11.54 14.92,12.44C14.92,13.34 14.57,14.18 13.94,14.81M17,11.74L15.66,13.1V12.5C15.67,12 15.59,11.5 15.43,11.06L15.38,10.92L15.78,10.5C16.09,10.2 16.26,9.79 16.26,9.36C16.26,8.93 16.09,8.53 15.78,8.22C15.17,7.6 14.1,7.61 13.5,8.22L11.3,10.42C11,10.72 10.82,11.13 10.82,11.56C10.82,12 11,12.39 11.3,12.7C11.47,12.86 11.56,13.08 11.56,13.32C11.56,13.56 11.47,13.78 11.3,13.94C11.13,14.11 10.91,14.19 10.68,14.19C10.46,14.19 10.23,14.11 10.06,13.94C8.75,12.63 8.75,10.5 10.06,9.19L12.27,7C13.58,5.67 15.71,5.68 17,7C17.65,7.62 18,8.46 18,9.36C18,10.26 17.65,11.1 17,11.74Z" /></svg>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<!-- WIDGET MARKET STATS END -->

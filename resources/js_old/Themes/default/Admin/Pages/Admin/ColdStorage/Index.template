@@ -1,0 +1,51 @@
+<app-layout>
+    <h1 class="mb-8 font-bold text-3xl">Cold Storage</h1>
+    <div v-if="$page.props.v == 5" class="mb-6 flex justify-between items-center">
+        <nav-button-link :href="route('admin.cold_storage.create')">
+            <span>Add</span>
+            <span class="hidden md:inline">&nbsp;new cold storage</span>
+        </nav-button-link>
+    </div>
+    <div class="bg-white rounded shadow overflow-x-auto">
+
+        <div class="p-10" v-if="$page.props.v != 5">
+            {{ $t('This feature is available in VIP plan') }}
+        </div>
+        <table v-else class="w-full whitespace-no-wrap">
+            <tr class="text-left font-bold">
+                <th class="px-6 pt-6 pb-4">Currency</th>
+                <th class="px-6 pt-6 pb-4">Network</th>
+                <th class="px-6 pt-6 pb-4">Address</th>
+                <th class="px-6 pt-6 pb-4">Status</th>
+            </tr>
+            <tr v-for="storage in coldStorage.data" :key="storage.id" class="hover:bg-gray-100 focus-within:bg-gray-100">
+                <td class="border-t">
+                    <Link :href="route('admin.cold_storage.edit', storage.id)" class="px-6 py-4 flex items-center text-indigo-500">
+                        {{ storage.currency.name }}
+                    </Link>
+                </td>
+                <td class="border-t">
+                    <span class="px-6 py-4 flex items-center focus:text-indigo-500">
+                        {{ storage.network.name }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-6 py-4 flex items-center focus:text-indigo-500">
+                        {{ storage.address }}
+                    </span>
+                </td>
+                <td class="border-t">
+                    <span class="px-6 py-4 flex items-center focus:text-indigo-500">
+                        <badge class="mr-2" :type="storage.status ? 'green' : 'gray'">
+                            {{ storage.status ? 'Active' : 'Disabled' }}
+                        </badge>
+                    </span>
+                </td>
+            </tr>
+            <tr v-if="coldStorage.data.length === 0">
+                <td class="border-t px-6 py-2" colspan="100">No Cold Storage found.</td>
+            </tr>
+        </table>
+    </div>
+    <pagination :links="coldStorage.links" />
+</app-layout>
